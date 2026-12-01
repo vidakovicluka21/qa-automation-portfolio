@@ -10,6 +10,7 @@ Playwright + TypeScript automation portfolio showcasing practical UI and API tes
 - **API tests** against JSONPlaceholder / httpbin — CRUD, auth, schema, data-driven, performance smoke
 - **Page Object Model** for UI flows
 - **Custom fixtures** for API clients and fixture dependencies
+- **Test reliability** — stable locators, auto-retrying assertions, browser context isolation, and parallel execution
 - **Environment config** via `.env.dev` / `.env.staging`
 - **CI** with GitHub Actions
 
@@ -32,6 +33,7 @@ tests/
   ui/login|cart|checkout
   api/
   fixtures-demos/    Small fixture dependency example
+  reliability-demos/ Stable locators, retries, isolation, parallel runs
 .github/workflows/   CI pipeline
 ```
 
