@@ -1,9 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { PostsApi } from '../../api/PostsApi';
+import { test, expect } from '../../fixtures/api-fixtures';
 
-test('GET - should return 404 for non-existing post', async ({ request }) => {
-  const postsApi = new PostsApi(request);
-
+test('GET - should return 404 for non-existing post', async ({ postsApi }) => {
   const response = await postsApi.getPost(999999);
 
   expect(response.status()).toBe(404);

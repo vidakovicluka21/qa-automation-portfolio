@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import 'dotenv/config';
+import { test, expect } from '../../fixtures/api-fixtures';
 
 test('GET - API using environment variable', async ({ request }) => {
   const baseURL = process.env.API_BASE_URL;
@@ -11,8 +10,5 @@ test('GET - API using environment variable', async ({ request }) => {
   expect(response.status()).toBe(200);
 
   const responseBody = await response.json();
-
   expect(responseBody.id).toBe(1);
-
-  console.log(`API Base URL: ${baseURL}`);
 });

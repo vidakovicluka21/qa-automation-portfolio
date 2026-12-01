@@ -12,11 +12,18 @@ dotenv.config({
   override: true,
 });
 
+const uiBaseURL = process.env.UI_BASE_URL;
 const apiBaseURL = process.env.API_BASE_URL;
+
+if (!uiBaseURL) {
+  throw new Error('Missing required environment variable: UI_BASE_URL');
+}
 
 if (!apiBaseURL) {
   throw new Error('Missing required environment variable: API_BASE_URL');
 }
+
+const includePerformance = process.env.PLAYWRIGHT_INCLUDE_PERFORMANCE === '1';
 
 export default defineConfig({
   testDir: './tests',
@@ -25,8 +32,10 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
+  // Keep network-sensitive performance smokes out of the default regression suite.
+  grepInvert: includePerformance ? undefined : /@performance/,
   use: {
-    baseURL: apiBaseURL,
+    baseURL: uiBaseURL,
     trace: 'on-first-retry',
   },
   projects: [

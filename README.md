@@ -7,11 +7,11 @@ Playwright + TypeScript automation portfolio showcasing practical UI and API tes
 ## What this project shows
 
 - **UI tests** against [Sauce Demo](https://www.saucedemo.com/) — login, cart, checkout (happy path + validation)
-- **API tests** against JSONPlaceholder / httpbin — CRUD, auth, schema, data-driven, performance smoke
+- **API tests** against JSONPlaceholder / httpbin — CRUD, auth, schema, data-driven, optional performance smoke
 - **Page Object Model** for UI flows
 - **Custom fixtures** for API clients and fixture dependencies
-- **Test reliability** — stable locators, auto-retrying assertions, browser context isolation, and parallel execution
-- **Environment config** via `.env.dev` / `.env.staging`
+- **Test reliability practices** — role/label locators, Playwright auto-waiting assertions, and per-test browser context isolation (`fullyParallel`)
+- **Separate UI and API base URLs** via environment config
 - **CI** with GitHub Actions
 
 ## Stack
@@ -32,8 +32,8 @@ types/               TypeScript interfaces
 tests/
   ui/login|cart|checkout
   api/
-  fixtures-demos/    Small fixture dependency example
-  reliability-demos/ Stable locators, retries, isolation, parallel runs
+  fixtures-demos/    Fixture dependency example
+  reliability-demos/ Stable locators and isolation example
 .github/workflows/   CI pipeline
 ```
 
@@ -42,24 +42,45 @@ tests/
 ```bash
 npm install
 npx playwright install
-cp .env.example .env.dev
 ```
 
-`.env.dev` / `.env.staging` should contain:
+Create environment files from the example (dev and/or staging):
+
+```bash
+# Unix / macOS
+cp .env.example .env.dev
+cp .env.example .env.staging
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.dev
+Copy-Item .env.example .env.staging
+```
+
+Each `.env.dev` / `.env.staging` file should define:
 
 ```env
+UI_BASE_URL=https://www.saucedemo.com
 API_BASE_URL=https://jsonplaceholder.typicode.com
 ```
+
+- `UI_BASE_URL` — browser `baseURL` for Sauce Demo UI tests
+- `API_BASE_URL` — API request context host for JSONPlaceholder tests
+  httpbin auth demos use absolute URLs and do not rely on `API_BASE_URL`
 
 ## Run tests
 
 ```bash
 npm run test:dev          # chromium, env=dev
 npm run test:ui           # UI only
-npm run test:api          # API only
+npm run test:api          # API only (excludes @performance)
+npm run test:performance  # optional @performance smokes (chromium)
 npm test                  # all projects (chromium, firefox, webkit)
 npm run report            # open HTML report
 ```
+
+`@performance` tests are optional smoke checks against a public API. They are excluded from the default regression suite and CI because public latency varies. They are not load tests and do not validate production SLAs.
 
 ## Learning vs portfolio
 

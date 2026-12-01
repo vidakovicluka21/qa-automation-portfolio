@@ -20,7 +20,7 @@ const test = base.extend<MyFixtures>({
     const customer = {
       id: 101,
       name: 'Luka',
-      email: 'luka@test.com'
+      email: 'luka@test.com',
     };
 
     await use(customer);
@@ -34,13 +34,13 @@ const test = base.extend<MyFixtures>({
     const order = {
       orderId: 5001,
       customerId: customer.id,
-      total: 199.99
+      total: 199.99,
     };
 
     await use(order);
 
     console.log('TEARDOWN: Order finished');
-  }
+  },
 });
 
 test('Fixture dependencies - order uses customer', async ({ order }) => {

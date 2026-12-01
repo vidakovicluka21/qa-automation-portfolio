@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Checkout validation', () => {
-
   test.beforeEach(async ({ page }) => {
-    await page.goto('https://www.saucedemo.com/');
-
+    await page.goto('/');
     await page.getByPlaceholder('Username').fill('standard_user');
     await page.getByPlaceholder('Password').fill('secret_sauce');
     await page.getByRole('button', { name: 'Login' }).click();
@@ -24,7 +22,6 @@ test.describe('Checkout validation', () => {
     // Leave First Name empty
     await page.getByPlaceholder('Last Name').fill('Doe');
     await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
-
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
@@ -37,7 +34,6 @@ test.describe('Checkout validation', () => {
     await page.getByPlaceholder('First Name').fill('John');
     // Leave Last Name empty
     await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
-
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
@@ -50,7 +46,6 @@ test.describe('Checkout validation', () => {
     await page.getByPlaceholder('First Name').fill('John');
     await page.getByPlaceholder('Last Name').fill('Doe');
     // Leave Postal Code empty
-
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
@@ -58,5 +53,4 @@ test.describe('Checkout validation', () => {
       'Error: Postal Code is required'
     );
   });
-
 });

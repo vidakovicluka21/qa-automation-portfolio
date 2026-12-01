@@ -5,7 +5,6 @@ import { CartPage } from '../../../pages/CartPage';
 import { CheckoutPage } from '../../../pages/CheckoutPage';
 
 test.describe('Checkout with POM', () => {
-
   test.beforeEach(async ({ page }) => {
     const loginPage = new LoginPage(page);
 
@@ -26,7 +25,7 @@ test.describe('Checkout with POM', () => {
     const checkoutPage = new CheckoutPage(page);
 
     await inventoryPage.addBackpackToCart();
-    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
+    await expect(inventoryPage.cartBadge).toHaveText('1');
 
     await inventoryPage.openCart();
     await expect(page).toHaveURL(/cart.html/);
@@ -44,5 +43,4 @@ test.describe('Checkout with POM', () => {
     await expect(page).toHaveURL(/checkout-complete.html/);
     await expect(page.getByText('Thank you for your order!')).toBeVisible();
   });
-
 });

@@ -2,7 +2,6 @@
   "name": "qa-automation-portfolio",
   "version": "1.0.0",
   "description": "Playwright QA automation portfolio — UI (SauceDemo) and API tests",
-  "main": "index.js",
   "scripts": {
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
@@ -10,6 +9,7 @@
     "test:staging": "cross-env TEST_ENV=staging playwright test --project=chromium",
     "test:ui": "playwright test tests/ui --project=chromium",
     "test:api": "playwright test tests/api --project=chromium",
+    "test:performance": "cross-env PLAYWRIGHT_INCLUDE_PERFORMANCE=1 playwright test --grep @performance --project=chromium",
     "report": "playwright show-report"
   },
   "keywords": ["playwright", "qa", "automation", "typescript"],
