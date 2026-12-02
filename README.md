@@ -4,6 +4,12 @@
 
 Playwright + TypeScript automation portfolio showcasing practical UI and API testing, reusable test architecture, and continuous integration.
 
+## Start here
+
+- [Checkout test](tests/ui/checkout/pom-checkout.spec.ts) — end-to-end POM checkout that checks order confirmation and verifies the cart badge clears before teardown
+- [API fixture test](tests/api/api-fixture.spec.ts) — uses the custom `postsApi` fixture to GET a post and assert status plus typed response fields
+- [GitHub Actions](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml) — CI workflow runs for this portfolio
+
 ## What this project shows
 
 - **UI tests** against [Sauce Demo](https://www.saucedemo.com/) — login, cart, checkout (happy path + validation)
