@@ -8,6 +8,7 @@ Playwright + TypeScript automation portfolio showcasing practical UI and API tes
 
 - **UI tests** against [Sauce Demo](https://www.saucedemo.com/) — login, cart, checkout (happy path + validation)
 - **API tests** against JSONPlaceholder / httpbin — CRUD, auth, schema, data-driven, optional performance smoke
+- **Typed API requests and response checks** — [PostsApi](api/PostsApi.ts) uses `NewPostPayload` for create and update requests. The [API schema tests](tests/api/api-schema.spec.ts) check response fields and value types at runtime.
 - **Page Object Model** for UI flows
 - **Custom fixtures** for API clients and fixture dependencies
 - **Test reliability practices** — role/label locators, Playwright auto-waiting assertions, and per-test browser context isolation (`fullyParallel`)
