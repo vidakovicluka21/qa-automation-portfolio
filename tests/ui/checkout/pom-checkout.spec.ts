@@ -42,5 +42,6 @@ test.describe('Checkout with POM', () => {
     await checkoutPage.finishCheckout();
     await expect(page).toHaveURL(/checkout-complete.html/);
     await expect(page.getByText('Thank you for your order!')).toBeVisible();
+    await expect(inventoryPage.cartBadge).toHaveCount(0);
   });
 });
