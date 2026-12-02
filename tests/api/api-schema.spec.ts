@@ -25,9 +25,17 @@ test('GET user matches expected structure', async ({ request }) => {
   const responseBody = (await response.json()) as User;
 
   expect(responseBody).toMatchObject({
-    id: expect.any(Number),
+    id: 1,
     name: expect.any(String),
     username: expect.any(String),
     email: expect.any(String),
+    address: {
+      street: expect.any(String),
+      city: expect.any(String),
+      zipcode: expect.any(String),
+    },
+    company: {
+      name: expect.any(String),
+    },
   });
 });
