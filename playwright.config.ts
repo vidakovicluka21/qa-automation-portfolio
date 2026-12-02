@@ -16,11 +16,11 @@ const uiBaseURL = process.env.UI_BASE_URL;
 const apiBaseURL = process.env.API_BASE_URL;
 
 if (!uiBaseURL) {
-  throw new Error('Missing required environment variable: UI_BASE_URL');
+  throw new Error(`Missing UI_BASE_URL for "${environment}". Set it in .env.${environment} or in the process environment.`);
 }
 
 if (!apiBaseURL) {
-  throw new Error('Missing required environment variable: API_BASE_URL');
+  throw new Error(`Missing API_BASE_URL for "${environment}". Set it in .env.${environment} or in the process environment.`);
 }
 
 const includePerformance = process.env.PLAYWRIGHT_INCLUDE_PERFORMANCE === '1';
