@@ -14,6 +14,9 @@ test('GET - API should respond within 2000ms', { tag: '@performance' }, async ({
 test('GET - average API response time', { tag: '@performance' }, async ({ request }) => {
   const responseTimes: number[] = [];
 
+  const warmUpResponse = await request.get('/posts/1');
+  expect(warmUpResponse.status()).toBe(200);
+
   for (let i = 0; i < 20; i++) {
     const startTime = performance.now();
     const response = await request.get('/posts/1');
@@ -35,7 +38,7 @@ test('GET - average API response time', { tag: '@performance' }, async ({ reques
   console.log(`Max: ${maxTime.toFixed(1)}ms`);
   console.log(`P95: ${p95Time.toFixed(1)}ms`);
 
-  expect(averageTime).toBeLessThan(500);
+  expect(averageTime).toBeLessThan(250);
   expect(maxTime).toBeLessThan(1000);
   expect(p95Time).toBeLessThan(300);
 });
