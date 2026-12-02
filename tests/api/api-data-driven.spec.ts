@@ -16,9 +16,12 @@ for (const postId of postIds) {
 }
 
 const testCases = [
+  { id: 0, expectedStatus: 404 },
   { id: 1, expectedStatus: 200 },
-  { id: 5, expectedStatus: 200 },
-  { id: 999999, expectedStatus: 404 },
+  { id: 2, expectedStatus: 200 },
+  { id: 99, expectedStatus: 200 },
+  { id: 100, expectedStatus: 200 },
+  { id: 101, expectedStatus: 404 },
 ];
 
 for (const testCase of testCases) {
