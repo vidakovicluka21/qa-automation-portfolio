@@ -22,6 +22,11 @@ test.describe('Checkout validation', () => {
     // Leave First Name empty
     await page.getByPlaceholder('Last Name').fill('Doe');
     await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
+
+    await expect(page.getByPlaceholder('First Name')).toHaveValue('');
+    await expect(page.getByPlaceholder('Last Name')).toHaveValue('Doe');
+    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('10000');
+
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
@@ -31,9 +36,16 @@ test.describe('Checkout validation', () => {
   });
 
   test('Last name is required', async ({ page }) => {
+    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
+    await page.getByPlaceholder('First Name').click();
     await page.getByPlaceholder('First Name').fill('John');
     // Leave Last Name empty
     await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
+
+    await expect(page.getByPlaceholder('First Name')).toHaveValue('John');
+    await expect(page.getByPlaceholder('Last Name')).toHaveValue('');
+    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('10000');
+
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
@@ -43,9 +55,16 @@ test.describe('Checkout validation', () => {
   });
 
   test('Postal code is required', async ({ page }) => {
+    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
+    await page.getByPlaceholder('First Name').click();
     await page.getByPlaceholder('First Name').fill('John');
     await page.getByPlaceholder('Last Name').fill('Doe');
     // Leave Postal Code empty
+
+    await expect(page.getByPlaceholder('First Name')).toHaveValue('John');
+    await expect(page.getByPlaceholder('Last Name')).toHaveValue('Doe');
+    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('');
+
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);

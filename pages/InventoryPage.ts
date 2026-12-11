@@ -7,6 +7,8 @@ export class InventoryPage {
   readonly menuButton: Locator;
   readonly resetAppStateLink: Locator;
   readonly closeMenuButton: Locator;
+  readonly sortDropdown: Locator;
+  readonly productPrices: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -15,10 +17,25 @@ export class InventoryPage {
     this.menuButton = page.getByRole('button', { name: 'Open Menu' });
     this.resetAppStateLink = page.locator('[data-test="reset-sidebar-link"]');
     this.closeMenuButton = page.locator('#react-burger-cross-btn');
+    this.sortDropdown = page.locator('[data-test="product-sort-container"]');
+    this.productPrices = page.locator('[data-test="inventory-item-price"]');
   }
 
   async addBackpackToCart() {
     await this.page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  }
+
+  async addProductToCart(productId: string) {
+    await this.page.locator(`[data-test="add-to-cart-${productId}"]`).click();
+  }
+
+  async sortProductsByPrice(order: 'lohi' | 'hilo') {
+    await this.sortDropdown.selectOption(order);
+  }
+
+  async getProductPrices(): Promise<number[]> {
+    const priceTexts = await this.productPrices.allTextContents();
+    return priceTexts.map((price) => Number(price.replace('$', '')));
   }
 
   async openCart() {
