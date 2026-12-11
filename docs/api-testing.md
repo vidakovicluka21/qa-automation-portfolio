@@ -84,17 +84,16 @@ expect(responseBody).toMatchObject({
 
 ```bash
 npm run test:api
-npx playwright test tests/api/api-crud.spec.ts tests/api/api-data-driven.spec.ts --project=chromium
+npx playwright test tests/api/api-crud.spec.ts tests/api/api-data-driven.spec.ts --project=api
 ```
 
-`npm run test:api` uses Chromium and still excludes `@performance`. `npm test` runs the same API specs on all three browser projects.
+`npm run test:api` selects browser-independent HTTP tests and excludes `@performance`. These scenarios run once in the default regression.
 
 ## Limitations
 
 - Persistence and invalid request-body handling are outside the write tests' scope.
 - Media type assertions cover the selected GET samples and missing-resource responses. Other headers and write-response media types are outside scope.
 - Public service outages or connectivity issues can cause these tests to fail.
-- Running them on Firefox and WebKit does not add HTTP coverage. That scheduling is a current project-layout limitation.
 
 ## Related source files
 

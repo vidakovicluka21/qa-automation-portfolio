@@ -12,13 +12,13 @@ Reliability in this repository means:
 - Playwright auto-waiting assertions instead of sleeps
 - a new context per test
 - explicit field values before a checkout assertion that depends on those values
-- CI retries only after a failure, with a trace on the first retry
+- traces retained for failed attempts and screenshots on browser test failures
 
 The local locator spec is a demonstration. Sauce Demo specs are the application checks.
 
 ## Test approach
 
-`playwright.config.ts` sets `fullyParallel: true`, local `retries: 0`, and CI `retries: 2`. `trace` is `on-first-retry`. Screenshot capture is left at the Playwright default (`off`). The reporter is HTML.
+`playwright.config.ts` sets `fullyParallel: true`, local `retries: 0`, and CI `retries: 2`. The list reporter shows progress and errors. The HTML report opens on demand with `npm run report`.
 
 A search of the TypeScript sources shows no `waitForTimeout`.
 
@@ -43,7 +43,7 @@ Checkout field-value assertions that protect the validation and overview checks:
 
 - The isolation spec does not clear cookies itself. A fresh page is the assertion.
 - The fixture demo logs setup and teardown. The assertions are on the object the dependent fixture received. No shared worker state is used.
-- CI retries a failure up to 2 times. Local retries are 0, so a local failure is visible on the first attempt. Traces are collected on the first retry, not for every passing test.
+- `retain-on-failure` keeps traces for failed attempts, including a first failure with no retries. Browser projects use `screenshot: 'only-on-failure'`.
 - `complete-checkout.spec.ts` resets Sauce Demo app state in its own browser context after the test.
 
 ## Implementation examples
@@ -55,20 +55,19 @@ retries: process.env.CI ? 2 : 0,
 workers: process.env.CI ? 1 : undefined,
 use: {
   baseURL: uiBaseURL,
-  trace: 'on-first-retry',
+  trace: 'retain-on-failure',
 },
 ```
 
 ## Execution commands
 
 ```bash
-npx playwright test tests/reliability-demos tests/fixtures-demos --project=chromium
+npx playwright test tests/reliability-demos tests/fixtures-demos --project=chromium --project=fixtures
 ```
 
 ## Limitations
 
 - The locator and fixture demos do not call Sauce Demo.
-- Three browser projects still repeat tests that never open a page.
 - CI retries are 2. A test that fails once and passes on retry is reported as flaky by Playwright, not deleted from the results.
 
 ## Related source files

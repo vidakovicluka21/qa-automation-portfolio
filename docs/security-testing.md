@@ -57,10 +57,10 @@ if (token !== (profile?.ownerToken ?? adminToken)) {
 ## Execution commands
 
 ```bash
-npx playwright test tests/api/security-rbac.spec.ts --project=chromium
+npx playwright test tests/api/security-rbac.spec.ts --project=api
 ```
 
-`npm test` runs the same six loopback scenarios on all three projects.
+`npm test` runs the six loopback scenarios once on the `api` project.
 
 ## Limitations
 

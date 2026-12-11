@@ -18,25 +18,24 @@ In CI that config turns on `forbidOnly`, sets 2 retries, sets 1 worker, and keep
 
 ## Test coverage
 
-The command selects the default regression. The current suite lists 70 scenarios on Chromium, Firefox, and WebKit for 210 executions. Performance smokes are excluded. The dated snapshot below records the earlier suite on `ecb0683`.
+The default regression selects 70 scenarios and 132 executions across six projects. Performance smokes stay opt-in. The snapshot below records the earlier suite on `ecb0683`.
 
 | Step | What it does |
 |---|---|
 | `actions/checkout@v5` | Checks out the commit |
-| `actions/setup-node@v5` | Installs Node.js `lts/*` and caches npm |
+| `actions/setup-node@v5` | Installs Node.js `26.13.1` and caches npm downloads |
 | Install dependencies | `npm ci` |
+| Type-check tests | `npm run typecheck` |
 | Install Playwright Browsers | `npx playwright install --with-deps` |
 | Run Playwright tests | `npx playwright test` |
-| `actions/upload-artifact@v6` | Attempts to upload `playwright-report/` if the job was not cancelled, with 30-day retention |
-
-There is no TypeScript step, no lint step, and no performance job in this workflow.
+| `actions/upload-artifact@v6` | Attempts to upload `playwright-report/` and `test-results/` if the job was not cancelled, with 30-day retention |
 
 ## Design decisions
 
 - `npm ci` installs from `package-lock.json`.
 - `cache: npm` on `actions/setup-node` is the dependency cache. It is already in the workflow file.
-- The report upload uses `if: ${{ !cancelled() }}`, so the step can run after a test failure if Playwright produced the report.
-- Traces are `on-first-retry` from Playwright config. Screenshots are not enabled in config. The artifact is the HTML report directory.
+- A failed type check stops test execution. Test failures remain visible in the list reporter and fail the workflow, including failures caused by unavailable public demo services.
+- Playwright retains traces on failure and takes screenshots for failed browser tests. The upload step can run after a failure and includes available diagnostics along with the HTML report.
 - Performance stays out of CI because the thresholds depend on public response time. Run them locally with `npm run test:performance` when you want that signal.
 
 ## Execution snapshot — 11 December 2026
@@ -58,9 +57,12 @@ The Actions API confirms the job conclusion, the commit SHA, and the test-step t
 
 ## Execution commands
 
-Local equivalent of the CI test step, after install:
+Phase 4 local validation on Node.js 26.13.1 passed type checking, 4 smoke checks, 132 default regression executions, and 3 optional performance checks.
+
+Run the same type check and regression locally after installation.
 
 ```bash
+npm run typecheck
 npm test
 ```
 
@@ -69,9 +71,7 @@ CI installs dependencies with `npm ci` and installs the browsers and their opera
 ## Limitations
 
 - Outages or connectivity issues involving Sauce Demo, JSONPlaceholder, or httpbin can fail the workflow.
-- API and database tests run three times, once per browser project.
-- `lts/*` can resolve to different Node.js versions between runs.
-- The uploaded report does not include a trace for a test that passed on the first attempt.
+- Failure diagnostics are available when Playwright reaches test execution and produces artifacts.
 
 ## Related source files
 

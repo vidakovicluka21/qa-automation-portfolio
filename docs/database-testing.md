@@ -61,10 +61,10 @@ The full statement is in the spec.
 ## Execution commands
 
 ```bash
-npx playwright test tests/database/sql-validation.spec.ts --project=chromium
+npx playwright test --project=database
 ```
 
-`npm test` repeats the same database checks in Firefox and WebKit projects. The specs use Node.js directly.
+The default regression runs these cases once in the `database` project using Node.js.
 
 Use the verified Node.js version 26.13.1 or a compatible Node.js release with built-in `node:sqlite` support.
 

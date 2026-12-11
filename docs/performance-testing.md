@@ -19,7 +19,7 @@ These checks are not load tests. The thresholds are not a production service-lev
 
 `playwright.config.ts` sets `grepInvert` to `/@performance/` unless `PLAYWRIGHT_INCLUDE_PERFORMANCE=1`.
 
-`npm run test:performance` sets that variable and passes `--project=chromium`. The npm script does not run Firefox or WebKit.
+`npm run test:performance` sets that variable and selects the `api` project. Each of the three timing checks runs once.
 
 `measureResponseTimes` can send one warm-up GET, then `requestCount` measured GETs. Every response, including the warm-up, must be HTTP 200. Timings use `performance.now()` around `request.get`. They include client and network time, not a server-side metric.
 
@@ -63,7 +63,7 @@ grepInvert: includePerformance ? undefined : /@performance/,
 npm run test:performance
 ```
 
-That is Chromium only. To include the tag on every project, set `PLAYWRIGHT_INCLUDE_PERFORMANCE=1` and run `npx playwright test --grep @performance`. That is not the npm script, and it is not what CI runs.
+The script selects the three HTTP timing checks on demand.
 
 ## Limitations
 

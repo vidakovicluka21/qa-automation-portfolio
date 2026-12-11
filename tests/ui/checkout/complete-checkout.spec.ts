@@ -7,7 +7,7 @@ test.describe('Single-item checkout', () => {
     await expect(inventoryPage.cartBadge).toHaveCount(0);
   });
 
-  test('User can complete checkout and clear the cart', async ({
+  test('User can complete checkout and clear the cart', { tag: '@smoke' }, async ({
     page, authenticatedInventory: inventoryPage, cartPage, checkoutPage,
   }) => {
     const { backpack } = products;

@@ -81,13 +81,15 @@ The checkout spec reads two finite, positive cart prices. It compares their sum 
 
 ## Regression testing
 
-The default regression is `npm test` on all three projects. `npx playwright test --list --reporter=list` discovers 210 executions in 30 files, with 70 scenarios per project. Two additional files contain three optional `@performance` scenarios.
+The default regression is `npm test`. Discovery lists 132 executions in 30 files: 31 scenarios in each browser project, 33 in `api`, five in `database`, and one in `fixtures`. These total 70 distinct regression scenarios. Two additional files contain three optional `@performance` scenarios.
+
+`npm run test:smoke` selects four tagged checks for login, checkout, API fixture wiring, and SQLite aggregation. These checks also remain in the full regression.
 
 CI runs that same default command. Retries in CI are 2. Local retries are 0.
 
 ## Cross-browser testing
 
-Chromium, Firefox, and WebKit use the Desktop Chrome, Desktop Firefox, and Desktop Safari device descriptors. UI behavior is the reason for three browsers. API and database specs are still scheduled on all three because they live in the same test directory. A WebKit checkout failure mode is documented in the [checkout case study](case-studies/webkit-checkout-debugging.md).
+Chromium, Firefox, and WebKit run UI, browser interception, and page isolation checks. Tests that only need HTTP, SQLite, or the fixture-order demo run in their dedicated projects. [WebKit checkout case study](case-studies/webkit-checkout-debugging.md)
 
 ## Environment dependencies
 
@@ -111,7 +113,7 @@ Entry for a local regression:
 Exit for the default regression:
 
 - `npm test` finishes with no failed or flaky tests, and no `test.only`.
-- CI attempts to upload the generated HTML report if the job is still active, including after test failures.
+- CI type checking passes and the workflow attempts to upload the report and available diagnostics if the job was not cancelled.
 
 Exit does not require the performance smokes. Those stay optional because the thresholds depend on public latency.
 
@@ -123,7 +125,6 @@ Exit does not require the performance smokes. Those stay optional because the th
 - The `/status/403` httpbin call does not prove that an application forbids a user.
 - Sauce Demo accessibility checks sample the login form. Local role and ownership scenarios verify the loopback server's rules.
 - Performance thresholds can fail on a slow network even when the API returns 200.
-- Repeating browser-independent tests on three projects lengthens CI without adding browser coverage for those specs.
 
 ## Related source files
 

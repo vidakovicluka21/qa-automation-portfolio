@@ -10,7 +10,7 @@ The Capstone follows a Sauce Demo shopper through sign-in, product sorting, cart
 
 ## Project highlights
 
-- **Cross-browser regression.** Playwright discovers 210 default executions in 30 spec files. The 70 scenarios run across Chromium, Firefox, and WebKit.
+- **Regression suite.** The 70 scenarios produce 132 default executions. Browser checks run on Chromium, Firefox, and WebKit. API, SQLite, and the fixture-order demo each run in a dedicated project.
 - **Coverage beyond checkout.** The suite checks keyboard access on the demo login and uses controlled examples to exercise browser recovery from network errors, SQLite constraints, and role and ownership rules.
 - **Regression evidence.** The recorded GitHub Actions run on commit `ecb0683` passed 168/168 executions. [Workflow run 48771781724](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/runs/48771781724)
 
@@ -65,15 +65,17 @@ API_BASE_URL=https://jsonplaceholder.typicode.com
 
 | Command | What it runs |
 |---|---|
-| `npm test` | Default regression on Chromium, Firefox, and WebKit. Excludes `@performance`. |
-| `npm run test:chromium` | Same regression, Chromium only. |
-| `npm run test:dev` | Chromium regression with `TEST_ENV=dev`. |
-| `npm run test:staging` | Chromium regression with `TEST_ENV=staging`. |
+| `npm test` | Default regression across all six projects. Excludes `@performance`. |
+| `npm run test:chromium` | One pass through the regression, using Chromium for browser checks. |
+| `npm run test:dev` | One-pass regression with `TEST_ENV=dev`. |
+| `npm run test:staging` | One-pass regression with `TEST_ENV=staging`. |
 | `npm run test:ui` | `tests/ui` on Chromium. |
-| `npm run test:api` | `tests/api` on Chromium, still excluding `@performance`. |
-| `npm run test:performance` | `@performance` smokes on Chromium only. |
+| `npm run test:api` | Browser-independent HTTP regression. |
+| `npm run test:smoke` | Four quick checks for login, checkout, API fixture wiring, and SQLite aggregation. |
+| `npm run test:performance` | Three opt-in HTTP timing checks on the `api` project. |
+| `npm run typecheck` | TypeScript checking without emitting files. |
 | `npm run report` | Opens the HTML report. |
 
 ## CI/CD
 
-GitHub Actions runs the default regression on pushes and pull requests to `main` or `master`, caches npm downloads, and publishes the Playwright HTML report when available. Performance smoke tests are opt-in. [CI/CD workflow details](docs/ci-cd.md)
+GitHub Actions uses pinned Node.js, checks TypeScript before running the regression, and uploads the HTML report and available failure artifacts. [CI/CD workflow details](docs/ci-cd.md)

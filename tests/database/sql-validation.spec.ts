@@ -42,7 +42,7 @@ const test = base.extend<{ db: DatabaseSync }>({
   },
 });
 
-test('Aggregates orders for every user, including users without orders', ({ db }) => {
+test('Aggregates orders for every user, including users without orders', { tag: '@smoke' }, ({ db }) => {
   const result = db.prepare(`
     SELECT users.name, COUNT(orders.id) AS order_count, SUM(orders.amount) AS total_amount
     FROM users

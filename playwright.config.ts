@@ -24,6 +24,8 @@ if (!apiBaseURL) {
 }
 
 const includePerformance = process.env.PLAYWRIGHT_INCLUDE_PERFORMANCE === '1';
+const browserNetworkSpecs = '**/{api-mocking,catalog-recovery}.spec.ts';
+const browserSpecs = ['**/ui/**/*.spec.ts', '**/reliability-demos/**/*.spec.ts', browserNetworkSpecs];
 
 export default defineConfig({
   testDir: './tests',
@@ -31,25 +33,41 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: [['list'], ['html', { open: 'never' }]],
   // Keep network-sensitive performance smokes out of the default regression suite.
   grepInvert: includePerformance ? undefined : /@performance/,
   use: {
     baseURL: uiBaseURL,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      testMatch: browserSpecs,
+      use: { ...devices['Desktop Chrome'], screenshot: 'only-on-failure' },
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      testMatch: browserSpecs,
+      use: { ...devices['Desktop Firefox'], screenshot: 'only-on-failure' },
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      testMatch: browserSpecs,
+      use: { ...devices['Desktop Safari'], screenshot: 'only-on-failure' },
+    },
+    {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.ts',
+      testIgnore: browserNetworkSpecs,
+    },
+    {
+      name: 'database',
+      testMatch: '**/database/**/*.spec.ts',
+    },
+    {
+      name: 'fixtures',
+      testMatch: '**/fixtures-demos/**/*.spec.ts',
     },
   ],
 });

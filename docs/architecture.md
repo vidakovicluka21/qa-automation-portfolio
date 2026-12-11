@@ -35,7 +35,7 @@ tests/
 
 `playwright.config.ts` loads `.env.dev` or `.env.staging` based on `TEST_ENV` (default `dev`). Both `UI_BASE_URL` and `API_BASE_URL` must be set or configuration throws. The browser `baseURL` is `UI_BASE_URL`. API specs do not use that browser base URL for JSONPlaceholder calls. `fixtures/api-fixtures.ts` replaces the `request` fixture with a context whose `baseURL` is `API_BASE_URL`, then disposes it.
 
-Every project points at `./tests`. There is one test directory and three projects.
+All projects share `./tests` as the root and select files using project-specific matching.
 
 ## Design decisions
 
@@ -98,15 +98,18 @@ The catalog recovery spec fulfills both the HTML fixture and its data through ro
 
 The locator demo's second test expects `about:blank` and no email field, which shows that the previous test's `setContent` document is not reused.
 
-### Browser projects
+### Playwright projects
 
-| Project | Device descriptor |
+| Project | Coverage |
 |---|---|
-| `chromium` | Desktop Chrome |
-| `firefox` | Desktop Firefox |
-| `webkit` | Desktop Safari |
+| `chromium` | UI, page isolation, and browser network interception on Desktop Chrome |
+| `firefox` | Same browser scenarios on Desktop Firefox |
+| `webkit` | Same browser scenarios on Desktop Safari |
+| `api` | HTTP request tests, including the loopback access-control demo |
+| `database` | In-memory SQLite |
+| `fixtures` | Browser-independent fixture-order demo |
 
-There is no separate API or database project. A default run executes API, database, and local demo specs on each browser project. The performance tag is removed from that run unless `PLAYWRIGHT_INCLUDE_PERFORMANCE=1`.
+The browser projects include the two network specs under `tests/api`. The `api` project excludes those two files.
 
 ### Shared utilities
 
@@ -127,23 +130,18 @@ flowchart TB
   pwConfig --> firefox
   pwConfig --> webkit
 
-  uiTests["Sauce Demo UI specs"]
-  apiTests["API specs"]
-  dbTests["SQLite spec"]
-  localDemos["Catalog, local HTML, fixture, and access-control demos"]
+  uiTests["UI, page isolation, and browser network specs"]
+  api[api]
+  database[database]
+  fixtures[fixtures]
+  pwConfig --> api & database & fixtures
 
   chromium --> uiTests
   firefox --> uiTests
   webkit --> uiTests
-  chromium --> apiTests
-  firefox --> apiTests
-  webkit --> apiTests
-  chromium --> dbTests
-  firefox --> dbTests
-  webkit --> dbTests
-  chromium --> localDemos
-  firefox --> localDemos
-  webkit --> localDemos
+  api --> apiTests["HTTP request specs"]
+  database --> dbTests["SQLite spec"]
+  fixtures --> fixtureDemo["Fixture-order demo"]
 
   uiFixtures["fixtures/ui-fixtures.ts"]
   pages["pages/*"]
@@ -157,16 +155,16 @@ flowchart TB
   apiFixtures --> postsApi
   postsApi --> jsonPlaceholder["JSONPlaceholder"]
   apiTests --> httpbin["httpbin"]
+  apiTests --> rbac["Loopback access-control demo"]
 
   dbTests --> sqlite["node:sqlite :memory:"]
-  localDemos --> localTarget["Browser routes, setContent, or loopback HTTP"]
+  uiTests --> localTarget["Browser routes and local HTML"]
 ```
 
-`@performance` specs are filtered out before these projects run, unless the include flag is set. `npm run test:performance` runs them on Chromium only.
+`npm run test:performance` enables the `@performance` tag and runs it once on the `api` project.
 
 ## Limitations
 
-- API and database tests are repeated on three browser projects.
 - Type casts are not runtime validators.
 
 ## Related source files
