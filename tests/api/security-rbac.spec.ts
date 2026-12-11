@@ -3,8 +3,18 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 // Educational local server used only by these RBAC demos.
+const adminToken = 'Bearer admin-token';
+const firstUserToken = 'Bearer user-token';
+const secondUserToken = 'Bearer second-user-token';
+const knownTokens = new Set([adminToken, firstUserToken, secondUserToken]);
+const profiles = new Map([
+  ['/users/1', { id: 1, ownerToken: firstUserToken }],
+  ['/users/2', { id: 2, ownerToken: secondUserToken }],
+]);
+
 const server = createServer((req, res) => {
-  if (req.method !== 'GET' || req.url !== '/admin/users') {
+  const profile = profiles.get(req.url ?? '');
+  if (req.method !== 'GET' || (req.url !== '/admin/users' && !profile)) {
     res.writeHead(404);
     res.end('Not Found');
     return;
@@ -12,15 +22,21 @@ const server = createServer((req, res) => {
 
   const token = req.headers.authorization;
 
-  if (token !== 'Bearer admin-token' && token !== 'Bearer user-token') {
+  if (!token || !knownTokens.has(token)) {
     res.writeHead(401);
     res.end('Unauthorized');
     return;
   }
 
-  if (token !== 'Bearer admin-token') {
+  if (token !== (profile?.ownerToken ?? adminToken)) {
     res.writeHead(403);
     res.end('Forbidden');
+    return;
+  }
+
+  if (profile) {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ id: profile.id }));
     return;
   }
 
@@ -51,7 +67,7 @@ test.afterAll(async () => {
 test('Admin can access protected resource', async ({ request }) => {
   const response = await request.get(`${baseURL}/admin/users`, {
     headers: {
-      Authorization: 'Bearer admin-token',
+      Authorization: adminToken,
     },
   });
 
@@ -62,7 +78,7 @@ test('Admin can access protected resource', async ({ request }) => {
 test('Regular user cannot access protected resource', async ({ request }) => {
   const response = await request.get(`${baseURL}/admin/users`, {
     headers: {
-      Authorization: 'Bearer user-token',
+      Authorization: firstUserToken,
     },
   });
 
@@ -86,4 +102,22 @@ test('Invalid token cannot access protected resource', async ({ request }) => {
 
   expect(response.status()).toBe(401);
   expect(await response.text()).toBe('Unauthorized');
+});
+
+test('Profile owner can read their own resource', async ({ request }) => {
+  const response = await request.get(`${baseURL}/users/1`, {
+    headers: { Authorization: firstUserToken },
+  });
+
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ id: 1 });
+});
+
+test('Another authenticated user cannot read the profile', async ({ request }) => {
+  const response = await request.get(`${baseURL}/users/1`, {
+    headers: { Authorization: secondUserToken },
+  });
+
+  expect(response.status()).toBe(403);
+  expect(await response.text()).toBe('Forbidden');
 });

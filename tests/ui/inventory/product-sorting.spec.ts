@@ -1,44 +1,49 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../../pages/LoginPage';
-import { InventoryPage } from '../../../pages/InventoryPage';
+import { test, expect } from '../../../fixtures/ui-fixtures';
+
+const priceSorts = [
+  { direction: 'ascending', option: 'lohi', compare: (a: number, b: number) => a - b },
+  { direction: 'descending', option: 'hilo', compare: (a: number, b: number) => b - a },
+] as const;
 
 // TC-002 — covers REQ-04
-test('Products are sorted by price ascending', async ({ page }) => {
-  const loginPage = new LoginPage(page);
-  const inventoryPage = new InventoryPage(page);
+for (const { direction, option, compare } of priceSorts) {
+  test(`Products are sorted by price ${direction} without changing the catalog`, async ({
+    authenticatedInventory: inventoryPage,
+  }) => {
+    await expect(inventoryPage.productItems).toHaveCount(6);
+    const before = await inventoryPage.getProducts();
 
-  await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
-  await expect(page).toHaveURL(/inventory.html/);
+    await inventoryPage.sortProducts(option);
+    const after = await inventoryPage.getProducts();
 
-  await inventoryPage.sortProductsByPrice('lohi');
+    const actualPrices = after.map(({ price }) => price);
+    expect(actualPrices).toHaveLength(6);
+    for (const price of actualPrices) {
+      expect(Number.isFinite(price)).toBe(true);
+    }
 
-  const actualPrices = await inventoryPage.getProductPrices();
-  expect(actualPrices).toHaveLength(6);
-  for (const price of actualPrices) {
-    expect(Number.isFinite(price)).toBe(true);
-  }
+    const expectedPrices = before.map(({ price }) => price).sort(compare);
+    expect(actualPrices).toEqual(expectedPrices);
 
-  const expectedPrices = [...actualPrices].sort((a, b) => a - b);
-  expect(actualPrices).toEqual(expectedPrices);
-});
+    const byNameAndPrice = (a: typeof before[number], b: typeof before[number]) =>
+      a.name.localeCompare(b.name) || a.price - b.price;
+    expect([...after].sort(byNameAndPrice)).toEqual([...before].sort(byNameAndPrice));
+  });
+}
 
-test('Products are sorted by price descending', async ({ page }) => {
-  const loginPage = new LoginPage(page);
-  const inventoryPage = new InventoryPage(page);
+const nameSorts = [
+  { direction: 'A to Z', option: 'az', compare: (a: string, b: string) => a.localeCompare(b) },
+  { direction: 'Z to A', option: 'za', compare: (a: string, b: string) => b.localeCompare(a) },
+] as const;
 
-  await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
-  await expect(page).toHaveURL(/inventory.html/);
+// TC-007 — covers REQ-11
+for (const { direction, option, compare } of nameSorts) {
+  test(`Products are sorted by name from ${direction}`, async ({ authenticatedInventory: inventoryPage }) => {
+    await expect(inventoryPage.productItems).toHaveCount(6);
+    const expected = (await inventoryPage.getProducts()).sort((a, b) => compare(a.name, b.name));
 
-  await inventoryPage.sortProductsByPrice('hilo');
+    await inventoryPage.sortProducts(option);
 
-  const actualPrices = await inventoryPage.getProductPrices();
-  expect(actualPrices).toHaveLength(6);
-  for (const price of actualPrices) {
-    expect(Number.isFinite(price)).toBe(true);
-  }
-
-  const expectedPrices = [...actualPrices].sort((a, b) => b - a);
-  expect(actualPrices).toEqual(expectedPrices);
-});
+    expect(await inventoryPage.getProducts()).toEqual(expected);
+  });
+}

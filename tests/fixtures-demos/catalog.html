@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Catalog network demo</title>
+  <h1>Catalog</h1>
+  <p role="status"></p>
+  <p role="alert" hidden></p>
+  <button type="button" hidden>Retry</button>
+  <ul aria-label="Products"></ul>
+
+  <script>
+    const status = document.querySelector('[role="status"]');
+    const error = document.querySelector('[role="alert"]');
+    const retry = document.querySelector('button');
+    const products = document.querySelector('ul');
+
+    async function loadProducts() {
+      status.textContent = 'Loading products';
+      error.hidden = true;
+      retry.hidden = true;
+      products.replaceChildren();
+
+      try {
+        const response = await fetch('/api/products');
+        if (!response.ok) {
+          throw new Error('The server could not load products');
+        }
+
+        const items = await response.json();
+        for (const product of items) {
+          const item = document.createElement('li');
+          item.textContent = product.name;
+          products.append(item);
+        }
+        status.textContent = 'Products loaded';
+      } catch (failure) {
+        status.textContent = '';
+        error.textContent = failure instanceof TypeError
+          ? 'Could not reach the server'
+          : failure.message;
+        error.hidden = false;
+        retry.hidden = false;
+      }
+    }
+
+    retry.addEventListener('click', loadProducts);
+    loadProducts();
+  </script>
+</html>

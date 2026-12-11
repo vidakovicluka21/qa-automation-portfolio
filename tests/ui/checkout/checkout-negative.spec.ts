@@ -1,75 +1,60 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../fixtures/ui-fixtures';
+import { defaultCustomer, products } from '../../../test-data/sauceDemoData';
+
+const { firstName, lastName } = defaultCustomer;
+const postalCode = '10000';
 
 test.describe('Checkout validation', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByPlaceholder('Username').fill('standard_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
-    await expect(page).toHaveURL(/inventory.html/);
+  test.beforeEach(async ({ page, authenticatedInventory: inventoryPage, cartPage }) => {
+    await inventoryPage.addProductToCart(products.backpack.id);
+    await expect(inventoryPage.cartBadge).toHaveText('1');
 
-    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
-
-    await page.locator('[data-test="shopping-cart-link"]').click();
+    await inventoryPage.openCart();
     await expect(page).toHaveURL(/cart.html/);
 
-    await page.locator('[data-test="checkout"]').click();
+    await cartPage.checkout();
     await expect(page).toHaveURL(/checkout-step-one.html/);
   });
 
-  test('First name is required', async ({ page }) => {
-    // Leave First Name empty
-    await page.getByPlaceholder('Last Name').fill('Doe');
-    await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
+  test('First name is required', async ({ page, checkoutPage }) => {
+    // Click the first field this scenario fills before entering text.
+    await checkoutPage.lastName.click();
+    await checkoutPage.lastName.fill(lastName);
+    await checkoutPage.postalCode.fill(postalCode);
 
-    await expect(page.getByPlaceholder('First Name')).toHaveValue('');
-    await expect(page.getByPlaceholder('Last Name')).toHaveValue('Doe');
-    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('10000');
+    await expect(checkoutPage.firstName).toHaveValue('');
+    await expect(checkoutPage.lastName).toHaveValue(lastName);
+    await expect(checkoutPage.postalCode).toHaveValue(postalCode);
 
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await checkoutPage.continueCheckout();
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
-    await expect(page.locator('[data-test="error"]')).toHaveText(
-      'Error: First Name is required'
-    );
+    await expect(checkoutPage.errorMessage).toHaveText('Error: First Name is required');
   });
 
-  test('Last name is required', async ({ page }) => {
-    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
-    await page.getByPlaceholder('First Name').click();
-    await page.getByPlaceholder('First Name').fill('John');
-    // Leave Last Name empty
-    await page.getByPlaceholder('ZIP/Postal Code').fill('10000');
+  test('Last name is required', async ({ checkoutPage }) => {
+    await checkoutPage.fillFirstName(firstName);
+    await checkoutPage.postalCode.fill(postalCode);
 
-    await expect(page.getByPlaceholder('First Name')).toHaveValue('John');
-    await expect(page.getByPlaceholder('Last Name')).toHaveValue('');
-    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('10000');
+    await expect(checkoutPage.firstName).toHaveValue(firstName);
+    await expect(checkoutPage.lastName).toHaveValue('');
+    await expect(checkoutPage.postalCode).toHaveValue(postalCode);
 
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await checkoutPage.continueCheckout();
 
-    await expect(page).toHaveURL(/checkout-step-one.html/);
-    await expect(page.locator('[data-test="error"]')).toHaveText(
-      'Error: Last Name is required'
-    );
+    await expect(checkoutPage.errorMessage).toHaveText('Error: Last Name is required');
   });
 
-  test('Postal code is required', async ({ page }) => {
-    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
-    await page.getByPlaceholder('First Name').click();
-    await page.getByPlaceholder('First Name').fill('John');
-    await page.getByPlaceholder('Last Name').fill('Doe');
-    // Leave Postal Code empty
+  test('Postal code is required', async ({ checkoutPage }) => {
+    await checkoutPage.fillFirstName(firstName);
+    await checkoutPage.lastName.fill(lastName);
 
-    await expect(page.getByPlaceholder('First Name')).toHaveValue('John');
-    await expect(page.getByPlaceholder('Last Name')).toHaveValue('Doe');
-    await expect(page.getByPlaceholder('ZIP/Postal Code')).toHaveValue('');
+    await expect(checkoutPage.firstName).toHaveValue(firstName);
+    await expect(checkoutPage.lastName).toHaveValue(lastName);
+    await expect(checkoutPage.postalCode).toHaveValue('');
 
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await checkoutPage.continueCheckout();
 
-    await expect(page).toHaveURL(/checkout-step-one.html/);
-    await expect(page.locator('[data-test="error"]')).toHaveText(
-      'Error: Postal Code is required'
-    );
+    await expect(checkoutPage.errorMessage).toHaveText('Error: Postal Code is required');
   });
 });
