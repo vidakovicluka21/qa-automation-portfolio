@@ -2,17 +2,17 @@
 
 ## Objective
 
-Check HTTP status codes and response bodies for JSONPlaceholder posts, one JSONPlaceholder user, and httpbin auth examples, using a typed client and a dedicated API request context.
+Check HTTP status, JSON media types, and runtime response fields for JSONPlaceholder posts and users, plus httpbin auth examples, using a typed client and a dedicated API request context.
 
 ## Scope
 
 Specs in `tests/api` except:
 
 - [security-rbac.spec.ts](../tests/api/security-rbac.spec.ts), documented in [Security testing](security-testing.md)
-- [api-mocking.spec.ts](../tests/api/api-mocking.spec.ts), documented in [Network mocking](network-mocking.md)
+- [api-mocking.spec.ts](../tests/api/api-mocking.spec.ts) and [catalog-recovery.spec.ts](../tests/api/catalog-recovery.spec.ts), documented in [Network mocking](network-mocking.md)
 - [api-performance.spec.ts](../tests/api/api-performance.spec.ts) and [api-users-performance.spec.ts](../tests/api/api-users-performance.spec.ts), documented in [Performance testing](performance-testing.md)
 
-JSONPlaceholder provides simulated writes. The POST, PUT, and DELETE specs assert the immediate responses. The httpbin specs use its public authentication and request echo endpoints.
+The POST, PUT, and DELETE specs assert the immediate simulated responses. The httpbin specs use public authentication and request echo endpoints. [JSONPlaceholder guide](https://jsonplaceholder.typicode.com/#guide)
 
 ## Test approach
 
@@ -26,18 +26,17 @@ Runtime checks are `response.status()`, `response.json()`, and Playwright `expec
 
 | Scenario | Expected behavior | Implementation |
 |---|---|---|
-| POST `/posts` with `newPostData` | 201, title, body, and `userId` echo the payload, `id` defined | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
+| POST `/posts` with `newPostData` | 201, title, body, and `userId` echo the payload, positive numeric `id` | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | PUT `/posts/1` | 200, `id` 1, title, body, and `userId` echo the update payload | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | DELETE `/posts/1` | 200 and body `{}` | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | GET `/posts/1` through the `postsApi` fixture | 200, `id` 1, `userId` 1, title truthy, and body defined | [api-fixture.spec.ts](../tests/api/api-fixture.spec.ts) |
 | GET `/posts/1` and read `API_BASE_URL` | Variable is defined, 200, `id` 1 | [api-env.spec.ts](../tests/api/api-env.spec.ts) |
 | GET posts 3 and 10 | 200 and matching `id` | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
-| GET posts 0 and 101 | 404 and body `{}` | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
-| GET posts 1, 2, 99, and 100 | 200, matching `id`, truthy title and body | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
-| GET `/posts/1` shape | 200 and object match for `id`, string title, string body, numeric `userId` | [api-schema.spec.ts](../tests/api/api-schema.spec.ts) |
-| GET `/users/1` shape | 200 and object match for id, name, username, email, address street/city/zipcode, and company name | [api-schema.spec.ts](../tests/api/api-schema.spec.ts) |
-| GET `/posts/999999` | 404 and body `{}` | [api-negative.spec.ts](../tests/api/api-negative.spec.ts) |
-| PATCH `/invalid-endpoint` | 404 | [api-negative.spec.ts](../tests/api/api-negative.spec.ts) |
+| GET posts 1, 2, 99, and 100 | JSON 200, matching `id`, numeric `userId`, nonblank title and body | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
+| GET `/posts/1` shape | JSON 200 and object match for `id`, string title and body, numeric `userId` | [api-schema.spec.ts](../tests/api/api-schema.spec.ts) |
+| GET users 1 and 10 | JSON 200, matching ID, nonblank identity, address and company fields, and email matching the sample format | [api-schema.spec.ts](../tests/api/api-schema.spec.ts) |
+| GET missing posts 0, 101, and 999999 or users 0 and 11 | JSON 404 and body `{}` | [api-negative.spec.ts](../tests/api/api-negative.spec.ts) |
+| PATCH `/invalid-endpoint` | JSON 404 and body `{}` | [api-negative.spec.ts](../tests/api/api-negative.spec.ts) |
 | Basic auth with `admin` / `password123` | 200, `authenticated` true, `user` `admin` | [api-auth.spec.ts](../tests/api/api-auth.spec.ts) |
 | Basic auth with the wrong password | 401 | [api-auth.spec.ts](../tests/api/api-auth.spec.ts) |
 | Basic auth with no Authorization header | 401 | [api-auth.spec.ts](../tests/api/api-auth.spec.ts) |
@@ -93,7 +92,7 @@ npx playwright test tests/api/api-crud.spec.ts tests/api/api-data-driven.spec.ts
 ## Limitations
 
 - Persistence and invalid request-body handling are outside the write tests' scope.
-- Response headers and content types are not asserted.
+- Media type assertions cover the selected GET samples and missing-resource responses. Other headers and write-response media types are outside scope.
 - Public service outages or connectivity issues can cause these tests to fail.
 - Running them on Firefox and WebKit does not add HTTP coverage. That scheduling is a current project-layout limitation.
 

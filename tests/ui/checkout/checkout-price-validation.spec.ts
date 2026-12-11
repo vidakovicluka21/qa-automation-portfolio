@@ -1,8 +1,8 @@
 import { test, expect } from '../../../fixtures/ui-fixtures';
 import { defaultCustomer, products } from '../../../test-data/sauceDemoData';
 
-// TC-003 — covers REQ-05, REQ-06
-test('Checkout subtotal matches product prices and cart clears after purchase', async ({
+// TC-003 — covers REQ-05, REQ-06, REQ-10
+test('Checkout totals include the selected items and tax, and purchase clears the cart', async ({
   page, authenticatedInventory: inventoryPage, cartPage, checkoutPage,
 }) => {
   const { backpack, bikeLight } = products;
@@ -34,6 +34,12 @@ test('Checkout subtotal matches product prices and cart clears after purchase', 
 
   const actualSubtotal = await checkoutPage.getSubtotal();
   expect(actualSubtotal).toBeCloseTo(expectedSubtotal, 2);
+
+  const tax = await checkoutPage.getTax();
+  const orderTotal = await checkoutPage.getOrderTotal();
+  expect(Number.isFinite(tax)).toBe(true);
+  expect(tax).toBeGreaterThan(0);
+  expect(orderTotal).toBeCloseTo(expectedSubtotal + tax, 2);
 
   await checkoutPage.finishCheckout();
   await expect(page).toHaveURL(/checkout-complete.html/);

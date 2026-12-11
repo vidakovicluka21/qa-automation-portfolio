@@ -27,4 +27,8 @@ export class CartPage {
   async checkout() {
     await this.checkoutButton.click();
   }
+
+  async continueShopping() {
+    await this.page.getByRole('button', { name: 'Continue Shopping' }).click();
+  }
 }

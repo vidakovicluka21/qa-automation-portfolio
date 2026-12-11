@@ -25,6 +25,8 @@ The figures below come from the historical investigation notes and the recorded 
 
 The targeted repeats passed after the explicit click was added. The exact cause of the intermittent input behavior remains unconfirmed.
 
+During Phase 3 validation a WebKit execution of the missing-first-name case left the last name blank after `fill`. That case now clicks the last-name field before filling it and still checks all three field values before Continue.
+
 ## Related source files
 
 - [pages/CheckoutPage.ts](../../pages/CheckoutPage.ts)

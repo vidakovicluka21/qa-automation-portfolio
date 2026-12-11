@@ -15,39 +15,39 @@ Record the testing objectives, scope, and risk choices behind this portfolio so 
 
 | System | How it is used | Persistence |
 |---|---|---|
-| [Sauce Demo](https://www.saucedemo.com/) | Login, inventory, cart, checkout | Demo shop. Tests reset app state only in `complete-checkout.spec.ts`. |
-| [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Posts and one user read. POST, PUT, and DELETE are called. | Writes are simulated. The suite does not read back a created post. |
+| [Sauce Demo](https://www.saucedemo.com/) | Sign-in, logout, inventory, cart, checkout, and login accessibility | Demo shop. Tests reset app state only in `complete-checkout.spec.ts`. |
+| [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Post and user boundaries, JSON response contracts, and simulated post writes | Writes return simulated responses. |
 | [httpbin](https://httpbin.org/) | Basic auth, bearer token, header echo, and a forced 403. | The tests assert individual endpoint responses. |
-| In-memory SQLite | One SQL example. | Discarded when the connection closes. |
-| Local HTML and a local HTTP server | Accessibility, locator, and access-control demos. | The HTML is loaded in a test browser context. The server runs in the Playwright workers that use it. |
+| In-memory SQLite | Filtering, aggregation, order insertion, and constraints | Each test seeds its own database and discards it on close. |
+| Controlled HTML and loopback HTTP | Catalog recovery, keyboard and locator demos, and role and ownership checks | Browser routes or local HTML provide the pages. The access-control server runs in the Playwright workers that use it. |
 
 ## In-scope functionality
 
-- Sauce Demo login success, wrong password, locked-out user, and empty credentials.
-- Adding one product, adding two products, removing one product, and the cart badge.
-- Price sort ascending and descending.
-- Checkout with three customer rows, a single happy-path checkout, required-field errors, subtotal compared with cart prices, and an empty cart badge after purchase.
-- JSONPlaceholder GET samples, including ids outside the 1–100 post range, plus response shape checks for one post and one user.
+- Sauce Demo login success, wrong or missing password, locked-out user, empty credentials, logout, and the signed-out inventory redirect.
+- Adding and removing products, cart badge counts, and persistence through an inventory-to-cart round trip.
+- Price and name sorting in both directions, including verification that the product collection is preserved.
+- Checkout with three customer rows, required-field errors, subtotal and tax-inclusive total arithmetic, and cart clearing.
+- JSONPlaceholder post and user boundaries, JSON media types, and runtime checks of response fields and error bodies.
 - POST, PUT, and DELETE response checks against JSONPlaceholder.
 - httpbin basic auth and bearer token examples.
-- One route fulfillment (HTTP 500) and one aborted navigation.
-- One SQLite left join with counts and sums.
-- Keyboard order and accessible names on a local form.
-- Four local role checks: admin, regular user, missing token, invalid token.
+- Mocked document navigation plus catalog loading, failure, retry, and recovery.
+- A complete SQLite left join, role and activity filtering, insert readback, and rejection of orphaned and negative-amount orders.
+- Keyboard navigation and accessible names on both a local form and the Sauce Demo login. The public form also checks error alert semantics and post-submit focus.
+- Four local admin-route checks plus same-role profile ownership checks.
 - Optional response-time smokes, excluded from the default run.
 
 ## Out-of-scope functionality
 
-- Logout, direct access to inventory while logged out, name sorting, tax total, and checkout total beyond the item subtotal.
+- Tax-rate validation, cross-session cart retention, and protected paths beyond the inventory redirect scenario.
 - Visual comparison, mobile device projects, and multi-user concurrency.
 - Persistent CRUD, contract tests owned by a backend team, and production monitoring.
-- Axe scans, a full WCAG audit, and security scanning or penetration testing of third-party sites.
+- A recurring axe gate, a full WCAG audit, and security scanning or penetration testing of third-party sites.
 - Load, stress, and soak testing.
 - The separate `qa-automation-learning` repository.
 
 ## Risk-based prioritization
 
-The Capstone requirements rank cart contents, subtotal accuracy, and cart clearing as high. The badge count and single-item removal are medium. Price sorting is low. Those ranks are in [Capstone requirements](capstone-requirements.md).
+The Capstone prioritizes session access, cart contents, checkout arithmetic, and cart clearing. Sorting is lower risk. [Capstone requirements](capstone-requirements.md)
 
 Outside that matrix, login failures are included because every shop flow depends on authentication. Invalid post ids are included because clients need a predictable 404 rather than a 200 with a wrong body. Performance stays optional because a public host's latency is a poor default gate.
 
@@ -59,9 +59,9 @@ Negative UI paths check specific error messages. Several also check that the URL
 
 ## Boundary Value Analysis
 
-JSONPlaceholder posts are treated as valid for ids 1 through 100. The data-driven spec calls the edges `0`, `1`, `100`, and `101`, plus nearby and mid-range samples `2`, `3`, `10`, and `99`. `api-negative.spec.ts` also calls `999999`. The suite does not call every integer in the range.
+JSONPlaceholder post IDs are sampled at `0`, `1`, `2`, `99`, `100`, and `101`, with valid samples `3`, `10` and a distant missing ID `999999`. User IDs are sampled at `0`, `1`, `10`, and `11` to cover both valid endpoints and their adjacent missing IDs.
 
-Sauce Demo prices are not fixed in the subtotal spec. The test reads the two cart prices, checks that each is finite and greater than 0, and compares their sum with the overview subtotal to two decimal places.
+The checkout spec reads two finite, positive cart prices. It compares their sum with the overview subtotal and adds the displayed tax to verify the order total, both to two decimal places.
 
 ## Equivalence Partitioning
 
@@ -69,19 +69,19 @@ Sauce Demo prices are not fixed in the subtotal spec. The test reads the two car
 |---|---|---|
 | Valid post id (1–100) | 1, 2, 3, 10, 99, 100 | HTTP 200 and the same id |
 | Invalid post id | 0, 101, 999999 | HTTP 404 and `{}` |
+| User ID at a valid edge | 1, 10 | HTTP 200 and a matching JSON user |
+| User ID outside the range | 0, 11 | HTTP 404 and `{}` |
 | Valid Sauce Demo user | `standard_user` / `secret_sauce` | Inventory URL |
 | Unknown password | `standard_user` / `wrong_password` | Credential mismatch error |
 | Locked account | `locked_out_user` / `secret_sauce` | Locked-out error |
 | Missing login input | Submit with empty fields | Username-required error |
-| Local admin token | `Bearer admin-token` | HTTP 200 |
-| Local user token | `Bearer user-token` | HTTP 403 |
-| Missing or unknown local token | No header, or `Bearer invalid-token` | HTTP 401 |
-
-The boundary table covers IDs 0, 1, 2, 99, 100, and 101. A separate set checks IDs 3 and 10 as additional valid samples.
+| Missing password for a valid user | `standard_user` / empty password | Password-required error |
+| Local admin route | Admin token, user token, missing or unknown token | HTTP 200, 403, or 401 respectively |
+| Local profile route | Owner token, different user's token | HTTP 200 with profile ID, or 403 |
 
 ## Regression testing
 
-The default regression is `npm test` on all three projects. `npx playwright test --list --reporter=list` discovers 156 executions in 26 files, with 52 scenarios per project. Two additional files contain three optional `@performance` scenarios.
+The default regression is `npm test` on all three projects. `npx playwright test --list --reporter=list` discovers 210 executions in 30 files, with 70 scenarios per project. Two additional files contain three optional `@performance` scenarios.
 
 CI runs that same default command. Retries in CI are 2. Local retries are 0.
 
@@ -121,7 +121,7 @@ Exit does not require the performance smokes. Those stay optional because the th
 - Checkout uses an explicit click before filling the first name based on the WebKit investigation. The exact cause remains unconfirmed.
 - JSONPlaceholder write assertions cover simulated responses. Production request validation and persistence are outside their scope.
 - The `/status/403` httpbin call does not prove that an application forbids a user.
-- Accessibility and RBAC results do not transfer automatically to Sauce Demo.
+- Sauce Demo accessibility checks sample the login form. Local role and ownership scenarios verify the loopback server's rules.
 - Performance thresholds can fail on a slow network even when the API returns 200.
 - Repeating browser-independent tests on three projects lengthens CI without adding browser coverage for those specs.
 

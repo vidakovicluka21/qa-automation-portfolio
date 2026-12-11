@@ -44,9 +44,9 @@ Every project points at `./tests`. There is one test directory and three project
 UI page objects wrap Sauce Demo locators and a small set of actions.
 
 - `LoginPage` opens `/` and submits username and password. It exposes the error locator.
-- `InventoryPage` adds products by ID, reads the cart badge, sorts by the `lohi` and `hilo` option values, reads prices, opens the cart, and resets app state from the menu.
-- `CartPage` finds a cart row by product name, reads a row price, removes a product by ID, and starts checkout.
-- `CheckoutPage` fills the customer form, continues, finishes, and parses the item subtotal label. Its first-name action preserves the WebKit click-before-fill workaround and is shared by the full form and required-field scenarios.
+- `InventoryPage` adds products by ID, reads names and prices, sorts by price or name, and handles cart and menu actions.
+- `CartPage` finds a cart row by name, reads a row price, removes a product by ID, and navigates to inventory or checkout.
+- `CheckoutPage` fills the customer form, continues, finishes, and reads the subtotal, tax, and total. Its first-name action preserves the WebKit click-before-fill workaround and is shared by the full form and required-field scenarios.
 
 ### API client layer
 
@@ -92,7 +92,9 @@ The `as Post` and `as User` casts describe types to TypeScript. The schema specs
 
 `fullyParallel` is true. Playwright's default is a new browser context per test. Local retries are 0. CI retries are 2 and CI workers are 1. `forbidOnly` is on in CI.
 
-The SQLite spec opens `:memory:` inside the test and closes it in `finally`. With `fullyParallel` enabled, access-control tests can run in separate workers. Each worker running that spec starts its own server on `127.0.0.1` with an OS-assigned port in `beforeAll` and closes it in `afterAll`. The checkout spec in `complete-checkout.spec.ts` resets Sauce Demo app state in `afterEach`.
+The SQLite fixture opens and seeds `:memory:` per test and closes it in `finally`. With `fullyParallel` enabled, access-control tests can run in separate workers. Each worker running that spec starts its own server on `127.0.0.1` with an OS-assigned port in `beforeAll` and closes it in `afterAll`. The checkout spec in `complete-checkout.spec.ts` resets Sauce Demo app state in `afterEach`.
+
+The catalog recovery spec fulfills both the HTML fixture and its data through routes scoped to the test page.
 
 The locator demo's second test expects `about:blank` and no email field, which shows that the previous test's `setContent` document is not reused.
 
@@ -128,7 +130,7 @@ flowchart TB
   uiTests["Sauce Demo UI specs"]
   apiTests["API specs"]
   dbTests["SQLite spec"]
-  localDemos["Local HTML, fixture, and RBAC demos"]
+  localDemos["Catalog, local HTML, fixture, and access-control demos"]
 
   chromium --> uiTests
   firefox --> uiTests
@@ -157,7 +159,7 @@ flowchart TB
   apiTests --> httpbin["httpbin"]
 
   dbTests --> sqlite["node:sqlite :memory:"]
-  localDemos --> localTarget["setContent or 127.0.0.1"]
+  localDemos --> localTarget["Browser routes, setContent, or loopback HTTP"]
 ```
 
 `@performance` specs are filtered out before these projects run, unless the include flag is set. `npm run test:performance` runs them on Chromium only.

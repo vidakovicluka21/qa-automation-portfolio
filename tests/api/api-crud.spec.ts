@@ -18,7 +18,8 @@ test('POST - should create a new post', async ({ postsApi }) => {
   expect(responseBody.title).toBe(newPostData.title);
   expect(responseBody.body).toBe(newPostData.body);
   expect(responseBody.userId).toBe(newPostData.userId);
-  expect(responseBody.id).toBeDefined();
+  expect(responseBody.id).toEqual(expect.any(Number));
+  expect(responseBody.id).toBeGreaterThan(0);
 });
 
 test('PUT - should update an existing post', async ({ postsApi }) => {

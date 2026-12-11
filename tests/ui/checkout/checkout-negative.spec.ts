@@ -17,6 +17,8 @@ test.describe('Checkout validation', () => {
   });
 
   test('First name is required', async ({ page, checkoutPage }) => {
+    // Click the first field this scenario fills before entering text.
+    await checkoutPage.lastName.click();
     await checkoutPage.lastName.fill(lastName);
     await checkoutPage.postalCode.fill(postalCode);
 

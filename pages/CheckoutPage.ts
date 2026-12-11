@@ -7,6 +7,8 @@ export class CheckoutPage {
   readonly continueButton: Locator;
   readonly finishButton: Locator;
   readonly itemTotal: Locator;
+  readonly taxTotal: Locator;
+  readonly orderTotal: Locator;
   readonly errorMessage: Locator;
 
   constructor(page: Page) {
@@ -16,6 +18,8 @@ export class CheckoutPage {
     this.continueButton = page.locator('[data-test="continue"]');
     this.finishButton = page.locator('[data-test="finish"]');
     this.itemTotal = page.locator('[data-test="subtotal-label"]');
+    this.taxTotal = page.locator('[data-test="tax-label"]');
+    this.orderTotal = page.locator('[data-test="total-label"]');
     this.errorMessage = page.locator('[data-test="error"]');
   }
 
@@ -40,8 +44,19 @@ export class CheckoutPage {
   }
 
   async getSubtotal(): Promise<number> {
-    // Parse labels such as "Item total: $39.98" down to 39.98.
-    const text = await this.itemTotal.innerText();
-    return Number(text.replace(/[^0-9.]/g, ''));
+    return this.readAmount(this.itemTotal);
+  }
+
+  async getTax(): Promise<number> {
+    return this.readAmount(this.taxTotal);
+  }
+
+  async getOrderTotal(): Promise<number> {
+    return this.readAmount(this.orderTotal);
+  }
+
+  private async readAmount(label: Locator): Promise<number> {
+    const text = await label.innerText();
+    return Number(text.match(/\$(\d+\.\d{2})$/)?.[1]);
   }
 }

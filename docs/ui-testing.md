@@ -6,7 +6,7 @@ Check Sauce Demo login, cart, inventory sorting, and checkout with Playwright, i
 
 ## Scope
 
-All specs under `tests/ui` except `tests/ui/accessibility`, which uses a local document and is described in [Accessibility testing](accessibility-testing.md).
+The functional scenarios below cover the storefront. The separate accessibility specs exercise the Sauce Demo login and a local form. [Accessibility testing](accessibility-testing.md)
 
 The application under test is [Sauce Demo](https://www.saucedemo.com/). `UI_BASE_URL` is the Playwright `baseURL`. Navigation uses `/` and then asserts the resulting path.
 
@@ -28,14 +28,18 @@ Assertions stay in the spec: URL, badge text, row visibility, field values, erro
 | Wrong password | Visible error `Epic sadface: Username and password do not match any user in this service`, URL stays `/` | [login-failed.spec.ts](../tests/ui/login/login-failed.spec.ts) |
 | Locked-out user | Visible error `Epic sadface: Sorry, this user has been locked out.`, URL stays `/` | [login-locked-out.spec.ts](../tests/ui/login/login-locked-out.spec.ts) |
 | Empty username and password | Visible error `Epic sadface: Username is required`, URL stays `/` | [login-empty-credentials.spec.ts](../tests/ui/login/login-empty-credentials.spec.ts) |
+| TC-008. Valid username, empty password | Visible error `Epic sadface: Password is required`, URL stays `/` | [login-empty-credentials.spec.ts](../tests/ui/login/login-empty-credentials.spec.ts) |
+| TC-004. Logout from inventory | Login form is visible at `/`. Opening inventory again in the same context redirects to login. | [session.spec.ts](../tests/ui/login/session.spec.ts) |
+| TC-005. Open inventory while signed out | Redirect to `/` and show the inventory sign-in error | [session.spec.ts](../tests/ui/login/session.spec.ts) |
 | TC-001. Add backpack and bike light, then remove the backpack | Badge `1`, then `2`; both rows visible; backpack row count 0; bike light still visible; badge `1` | [multi-item-cart.spec.ts](../tests/ui/cart/multi-item-cart.spec.ts) |
 | Add backpack only | Badge `1`, cart URL, backpack name visible | [add-to-cart.spec.ts](../tests/ui/cart/add-to-cart.spec.ts) |
 | Remove backpack | Badge absent and backpack row count 0 | [remove-from-cart.spec.ts](../tests/ui/cart/remove-from-cart.spec.ts) |
-| TC-002. Sort prices low to high | Six finite prices, equal to those prices sorted ascending | [product-sorting.spec.ts](../tests/ui/inventory/product-sorting.spec.ts) |
-| TC-002. Sort prices high to low | Six finite prices, equal to those prices sorted descending | [product-sorting.spec.ts](../tests/ui/inventory/product-sorting.spec.ts) |
+| TC-006. Return from cart to inventory and reopen cart | The backpack and badge `1` remain | [cart-persistence.spec.ts](../tests/ui/cart/cart-persistence.spec.ts) |
+| TC-002. Sort prices in both directions | Six finite prices in the selected order, with all original name-and-price pairs retained | [product-sorting.spec.ts](../tests/ui/inventory/product-sorting.spec.ts) |
+| TC-007. Sort names A to Z and Z to A | The original products appear in the selected name order | [product-sorting.spec.ts](../tests/ui/inventory/product-sorting.spec.ts) |
 | Checkout John Doe, Jane Smith, and Jim Beam | Field values match the row, overview shows the backpack, complete page shows `Thank you for your order!` | [checkout-customer-details.spec.ts](../tests/ui/checkout/checkout-customer-details.spec.ts) |
 | Checkout one backpack and reset app state | Complete page thank-you text, badge absent, and `afterEach` still sees no badge after reset | [complete-checkout.spec.ts](../tests/ui/checkout/complete-checkout.spec.ts) |
-| TC-003. Subtotal and cart cleared | Both cart prices finite and greater than 0; overview subtotal compared with their sum to two decimal places; thank-you text; badge absent | [checkout-price-validation.spec.ts](../tests/ui/checkout/checkout-price-validation.spec.ts) |
+| TC-003. Subtotal, tax-inclusive total, and cart clearing | Subtotal matches the two cart prices, order total includes displayed tax, and completed checkout shows the thank-you text with an empty badge | [checkout-price-validation.spec.ts](../tests/ui/checkout/checkout-price-validation.spec.ts) |
 | Continue with first name empty | Field values are empty, `Doe`, `10000`; error `Error: First Name is required`; still on step one | [checkout-negative.spec.ts](../tests/ui/checkout/checkout-negative.spec.ts) |
 | Continue with last name empty | First name is clicked before fill; values are `John`, empty, `10000`; error `Error: Last Name is required` | [checkout-negative.spec.ts](../tests/ui/checkout/checkout-negative.spec.ts) |
 | Continue with postal code empty | First name is clicked before fill; values are `John`, `Doe`, empty; error `Error: Postal Code is required` | [checkout-negative.spec.ts](../tests/ui/checkout/checkout-negative.spec.ts) |
@@ -43,10 +47,10 @@ Assertions stay in the spec: URL, badge text, row visibility, field values, erro
 ## Design decisions
 
 - Capstone prices are read from the cart at runtime. The spec does not hardcode `$29.99` and `$9.99`.
-- `CheckoutPage.getSubtotal()` strips non-numeric characters from a label such as `Item total: $39.98`.
+- `CheckoutPage` reads dollar amounts from the subtotal, tax, and total labels.
 - `CheckoutPage.fillFirstName()` clicks the first-name field before `fill`. The full form and the negative tests that submit a first name share this action. [WebKit checkout case study](case-studies/webkit-checkout-debugging.md)
 - Data-driven checkout asserts each field value before Continue, so a blank first name fails in the spec instead of only failing later as a validation error.
-- Sorting asserts the current price array, its length, and that every value is finite. It does not snapshot the product list before the sort.
+- Sorting captures product names and prices before applying the selection. Price sorting compares the price order separately from the product pairs so ties can keep either order.
 
 ## Implementation examples
 
@@ -59,12 +63,13 @@ async fillFirstName(firstName: string) {
 }
 ```
 
-TC-003 compares the subtotal to two decimal places.
+TC-003 compares the subtotal and order total to two decimal places.
 
 ```ts
 const expectedSubtotal = backpackPrice + bikeLightPrice;
 const actualSubtotal = await checkoutPage.getSubtotal();
 expect(actualSubtotal).toBeCloseTo(expectedSubtotal, 2);
+expect(orderTotal).toBeCloseTo(expectedSubtotal + tax, 2);
 ```
 
 ## Execution commands
@@ -79,12 +84,8 @@ npx playwright test tests/ui
 
 ## Limitations
 
-- Logout is not covered.
-- Opening `inventory.html` without a session is not covered.
-- Empty password with a non-empty username is not covered.
-- Name sorting is not covered.
-- Tax and the final total are not asserted. REQ-05 is the item subtotal only.
-- Price sorting does not prove that sorting preserved the same products.
+- The checkout test verifies the total using the displayed tax. Tax rates and rounding policy by jurisdiction are outside scope.
+- Cart persistence is checked within one session.
 - Sauce Demo availability and WebKit input behavior can fail a run. See the case study.
 
 ## Related source files

@@ -6,12 +6,12 @@ A Playwright and TypeScript QA automation portfolio by Luka Vidaković. It demon
 
 ## Capstone QA project
 
-The Capstone follows a Sauce Demo shopper through cart management, price sorting, and checkout. It maps six risk-ranked requirements to automated scenarios, calculates the expected checkout subtotal from prices read during the test, and checks that the cart clears after purchase. [Capstone requirements and traceability matrix](docs/capstone-requirements.md)
+The Capstone follows a Sauce Demo shopper through sign-in, product sorting, cart management, and checkout. It maps observed demo behavior to risk-ranked requirements, verifies that sorting preserves the product list, and checks the checkout total against cart prices and displayed tax. [Capstone requirements and traceability matrix](docs/capstone-requirements.md)
 
 ## Project highlights
 
-- **Cross-browser regression.** Playwright discovers 156 default executions in 26 spec files. The 52 scenarios run across Chromium, Firefox, and WebKit.
-- **Coverage beyond the storefront.** The suite checks API responses and boundary cases, intercepts browser requests, and uses local examples to demonstrate SQLite queries, keyboard accessibility, and role-based access control.
+- **Cross-browser regression.** Playwright discovers 210 default executions in 30 spec files. The 70 scenarios run across Chromium, Firefox, and WebKit.
+- **Coverage beyond checkout.** The suite checks keyboard access on the demo login and uses controlled examples to exercise browser recovery from network errors, SQLite constraints, and role and ownership rules.
 - **Regression evidence.** The recorded GitHub Actions run on commit `ecb0683` passed 168/168 executions. [Workflow run 48771781724](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/runs/48771781724)
 
 ## Explore the portfolio

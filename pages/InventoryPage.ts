@@ -8,7 +8,7 @@ export class InventoryPage {
   readonly resetAppStateLink: Locator;
   readonly closeMenuButton: Locator;
   readonly sortDropdown: Locator;
-  readonly productPrices: Locator;
+  readonly productItems: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -18,24 +18,32 @@ export class InventoryPage {
     this.resetAppStateLink = page.locator('[data-test="reset-sidebar-link"]');
     this.closeMenuButton = page.locator('#react-burger-cross-btn');
     this.sortDropdown = page.locator('[data-test="product-sort-container"]');
-    this.productPrices = page.locator('[data-test="inventory-item-price"]');
+    this.productItems = page.locator('[data-test="inventory-item"]');
   }
 
   async addProductToCart(productId: string) {
     await this.page.locator(`[data-test="add-to-cart-${productId}"]`).click();
   }
 
-  async sortProductsByPrice(order: 'lohi' | 'hilo') {
+  async sortProducts(order: 'lohi' | 'hilo' | 'az' | 'za') {
     await this.sortDropdown.selectOption(order);
   }
 
-  async getProductPrices(): Promise<number[]> {
-    const priceTexts = await this.productPrices.allTextContents();
-    return priceTexts.map((price) => Number(price.replace('$', '')));
+  async getProducts() {
+    const items = await this.productItems.all();
+    return Promise.all(items.map(async (item) => ({
+      name: await item.locator('[data-test="inventory-item-name"]').innerText(),
+      price: Number((await item.locator('[data-test="inventory-item-price"]').innerText()).replace('$', '')),
+    })));
   }
 
   async openCart() {
     await this.cartLink.click();
+  }
+
+  async logout() {
+    await this.menuButton.click();
+    await this.page.getByRole('button', { name: 'Logout', exact: true }).click();
   }
 
   async resetAppState() {
