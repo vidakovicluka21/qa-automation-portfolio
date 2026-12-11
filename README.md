@@ -2,30 +2,42 @@
 
 [![Playwright Tests](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml)
 
-Playwright + TypeScript automation portfolio showcasing practical UI and API testing, reusable test architecture, and continuous integration.
+Playwright + TypeScript portfolio covering UI, API, database, accessibility, and basic security testing, with reusable test architecture and continuous integration.
 
 ## Start here
 
-- [Checkout test](tests/ui/checkout/pom-checkout.spec.ts) — end-to-end POM checkout that checks order confirmation and verifies the cart badge clears before teardown
-- [API fixture test](tests/api/api-fixture.spec.ts) — uses the custom `postsApi` fixture to GET a post and assert status plus typed response fields
+- [Checkout test](tests/ui/checkout/pom-checkout.spec.ts) — POM checkout with order confirmation and cart badge cleared after success
+- [API boundaries](tests/api/api-data-driven.spec.ts) — data-driven GET coverage using equivalence partitions and boundary IDs
+- [Network mocking](tests/api/api-mocking.spec.ts) — route interception with a mocked 500 and an aborted request
+- [SQLite validation](tests/database/sql-validation.spec.ts) — SQL checks against an isolated in-memory database
+- [Keyboard accessibility](tests/ui/accessibility/keyboard-navigation.spec.ts) — focus order, Shift+Tab, and accessible names
+- [RBAC security](tests/api/security-rbac.spec.ts) — role-based access checks against a local HTTP server
 - [GitHub Actions](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml) — CI workflow runs for this portfolio
 
 ## What this project shows
 
 - **UI tests** against [Sauce Demo](https://www.saucedemo.com/) — login, cart, checkout (happy path + validation)
 - **API tests** against JSONPlaceholder / httpbin — CRUD, auth, schema, data-driven, optional performance smoke
-- **Typed API requests and response checks** — [PostsApi](api/PostsApi.ts) uses `NewPostPayload` for create and update requests. The [API schema tests](tests/api/api-schema.spec.ts) check response fields and value types at runtime.
+- **Boundary Value Analysis and Equivalence Partitioning** — valid/invalid post ID classes and edge IDs such as `0`, `1`, `100`, and `101`
+- **Network interception** — mocked failure responses and aborted requests
+- **Database validation** — SQLite queries on an isolated in-memory database
+- **Accessibility** — keyboard navigation, focus management, and accessible names
+- **Basic security / RBAC** — admin vs user vs unauthenticated access on a local HTTP server
+- **Typed API requests and response checks** — [PostsApi](api/PostsApi.ts) uses `NewPostPayload`; [schema tests](tests/api/api-schema.spec.ts) validate runtime response shape
 - **Page Object Model** for UI flows
 - **Custom fixtures** for API clients and fixture dependencies
 - **Test reliability practices** — role/label locators, Playwright auto-waiting assertions, and per-test browser context isolation (`fullyParallel`)
 - **Separate UI and API base URLs** via environment config
-- **CI** with GitHub Actions
+- **CI** with GitHub Actions, including npm dependency caching
+
+Educational demos (local HTML forms, fixture lifecycle examples, in-memory SQLite, and a tiny local RBAC server) illustrate technique. Sauce Demo UI flows and live JSONPlaceholder/httpbin checks are the closer-to-real application examples.
 
 ## Stack
 
 - Playwright Test
 - TypeScript
 - Node.js
+- SQLite (`node:sqlite`)
 - GitHub Actions
 
 ## Project structure
@@ -36,12 +48,16 @@ fixtures/            Custom Playwright fixtures
 pages/               Page Object Model
 test-data/           Reusable test data
 types/               TypeScript interfaces
+utils/               Shared helpers (performance metrics)
 tests/
-  ui/login|cart|checkout
-  api/
+  ui/
+    login|cart|checkout
+    accessibility/   Keyboard navigation and accessible names
+  api/               CRUD, auth, mocking, schema, RBAC, performance
+  database/          In-memory SQLite validation
   fixtures-demos/    Fixture dependency example
   reliability-demos/ Stable locators and isolation example
-.github/workflows/   CI pipeline
+.github/workflows/   CI pipeline (npm cache enabled)
 ```
 
 ## Setup
@@ -74,7 +90,7 @@ API_BASE_URL=https://jsonplaceholder.typicode.com
 
 - `UI_BASE_URL` — browser `baseURL` for Sauce Demo UI tests
 - `API_BASE_URL` — API request context host for JSONPlaceholder tests
-  httpbin auth demos use absolute URLs and do not rely on `API_BASE_URL`
+- httpbin auth demos use absolute URLs and do not rely on `API_BASE_URL`
 
 ## Run tests
 
@@ -91,5 +107,5 @@ npm run report            # open HTML report
 
 ## Learning vs portfolio
 
-Day-to-day practice lives in a separate **qa-automation-learning** repository.  
-This portfolio repo is the curated set of examples suitable for job applications. Selected improvements from learning are periodically promoted here.
+**qa-automation-learning** is retained as a historical sandbox for early practice.
+This portfolio is the primary active repository: new work is developed here on feature branches and reviewed before merging to `main`.
