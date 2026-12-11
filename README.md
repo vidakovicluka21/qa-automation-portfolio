@@ -2,7 +2,7 @@
 
 [![Playwright Tests](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/workflows/playwright.yml)
 
-A Playwright and TypeScript QA automation portfolio by Luka Vidaković. It demonstrates cross-browser testing, reusable page objects and API fixtures, and regression reporting in GitHub Actions.
+A Playwright and TypeScript QA automation portfolio by Luka Vidaković. It demonstrates cross-browser testing, reusable page objects, test-scoped UI and API fixtures, and regression reporting in GitHub Actions.
 
 ## Capstone QA project
 
@@ -10,7 +10,7 @@ The Capstone follows a Sauce Demo shopper through cart management, price sorting
 
 ## Project highlights
 
-- **Cross-browser regression.** Playwright discovers 168 default executions in 27 spec files: 56 scenarios across Chromium, Firefox, and WebKit.
+- **Cross-browser regression.** Playwright discovers 156 default executions in 26 spec files. The 52 scenarios run across Chromium, Firefox, and WebKit.
 - **Coverage beyond the storefront.** The suite checks API responses and boundary cases, intercepts browser requests, and uses local examples to demonstrate SQLite queries, keyboard accessibility, and role-based access control.
 - **Regression evidence.** The recorded GitHub Actions run on commit `ecb0683` passed 168/168 executions. [Workflow run 48771781724](https://github.com/vidakovicluka21/qa-automation-portfolio/actions/runs/48771781724)
 

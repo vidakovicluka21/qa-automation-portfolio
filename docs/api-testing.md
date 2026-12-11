@@ -26,13 +26,12 @@ Runtime checks are `response.status()`, `response.json()`, and Playwright `expec
 
 | Scenario | Expected behavior | Implementation |
 |---|---|---|
-| GET `/posts/1` through `PostsApi` | 200, `id` 1, `userId` 1, title and body defined | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | POST `/posts` with `newPostData` | 201, title, body, and `userId` echo the payload, `id` defined | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | PUT `/posts/1` | 200, `id` 1, title, body, and `userId` echo the update payload | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
 | DELETE `/posts/1` | 200 and body `{}` | [api-crud.spec.ts](../tests/api/api-crud.spec.ts) |
-| GET `/posts/1` through the `postsApi` fixture | 200, `id` 1, title truthy | [api-fixture.spec.ts](../tests/api/api-fixture.spec.ts) |
+| GET `/posts/1` through the `postsApi` fixture | 200, `id` 1, `userId` 1, title truthy, and body defined | [api-fixture.spec.ts](../tests/api/api-fixture.spec.ts) |
 | GET `/posts/1` and read `API_BASE_URL` | Variable is defined, 200, `id` 1 | [api-env.spec.ts](../tests/api/api-env.spec.ts) |
-| GET posts 1, 2, 3, and 10 | 200 and matching `id` | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
+| GET posts 3 and 10 | 200 and matching `id` | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
 | GET posts 0 and 101 | 404 and body `{}` | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
 | GET posts 1, 2, 99, and 100 | 200, matching `id`, truthy title and body | [api-data-driven.spec.ts](../tests/api/api-data-driven.spec.ts) |
 | GET `/posts/1` shape | 200 and object match for `id`, string title, string body, numeric `userId` | [api-schema.spec.ts](../tests/api/api-schema.spec.ts) |
@@ -47,7 +46,7 @@ Runtime checks are `response.status()`, `response.json()`, and Playwright `expec
 | GET `/bearer` with no token | 401 | [api-bearer.spec.ts](../tests/api/api-bearer.spec.ts) |
 | GET `/bearer` with `Bearer demo-token-123` | 200, `authenticated` true, token echoed | [api-bearer.spec.ts](../tests/api/api-bearer.spec.ts) |
 
-GET `/posts/1` is asserted in the CRUD spec, the fixture spec, the environment spec, both data-driven loops, and the schema spec. Those tests share a resource and check different things: client usage, fixture wiring, env configuration, id matching, partition edges, and object shape. The duplicate id calls inside `api-data-driven.spec.ts` (posts 1 and 2 appear in both loops) are redundant with each other.
+The custom fixture spec checks client wiring and response values for `/posts/1`. The environment spec checks a relative request against the configured base URL, the data-driven spec uses post 1 as a boundary sample, and the schema spec checks field types at runtime.
 
 ## Design decisions
 
@@ -95,7 +94,6 @@ npx playwright test tests/api/api-crud.spec.ts tests/api/api-data-driven.spec.ts
 
 - Persistence and invalid request-body handling are outside the write tests' scope.
 - Response headers and content types are not asserted.
-- Posts 1 and 2 are covered more than once.
 - Public service outages or connectivity issues can cause these tests to fail.
 - Running them on Firefox and WebKit does not add HTTP coverage. That scheduling is a current project-layout limitation.
 

@@ -8,19 +8,6 @@ const updatedPostData: NewPostPayload = {
   userId: 1,
 };
 
-test('GET - should retrieve an existing post', async ({ postsApi }) => {
-  const response = await postsApi.getPost(1);
-
-  expect(response.status()).toBe(200);
-
-  const responseBody = (await response.json()) as Post;
-
-  expect(responseBody.id).toBe(1);
-  expect(responseBody.userId).toBe(1);
-  expect(responseBody.title).toBeDefined();
-  expect(responseBody.body).toBeDefined();
-});
-
 test('POST - should create a new post', async ({ postsApi }) => {
   const response = await postsApi.createPost(newPostData);
 

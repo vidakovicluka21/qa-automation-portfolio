@@ -21,7 +21,7 @@ The figures below come from the historical investigation notes and the recorded 
 
 ## Changes kept in the suite
 
-`CheckoutPage.fillForm` clicks the first-name field before calling `fill`. The negative checkout tests for missing last name and missing postal code use inline locators and apply the same sequence. Both specs check all three field values with `toHaveValue` before Continue, including the field intentionally left blank in each negative case.
+`CheckoutPage.fillFirstName` clicks the first-name field before calling `fill`. The full form and the negative checkout tests for missing last name and missing postal code share this action. The data-driven and negative specs check all three field values with `toHaveValue` before Continue, including the field intentionally left blank in each negative case.
 
 The targeted repeats passed after the explicit click was added. The exact cause of the intermittent input behavior remains unconfirmed.
 
@@ -29,7 +29,7 @@ The targeted repeats passed after the explicit click was added. The exact cause 
 
 - [pages/CheckoutPage.ts](../../pages/CheckoutPage.ts)
 - [tests/ui/checkout/checkout-negative.spec.ts](../../tests/ui/checkout/checkout-negative.spec.ts)
-- [tests/ui/checkout/pom-checkout-data.spec.ts](../../tests/ui/checkout/pom-checkout-data.spec.ts)
+- [tests/ui/checkout/checkout-customer-details.spec.ts](../../tests/ui/checkout/checkout-customer-details.spec.ts)
 - [Capstone requirements](../capstone-requirements.md)
 - [UI testing](../ui-testing.md)
 - [Test reliability](../test-reliability.md)

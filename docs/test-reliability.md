@@ -36,7 +36,7 @@ Checkout field-value assertions that protect the validation and overview checks:
 
 | Scenario | Expected behavior | Implementation |
 |---|---|---|
-| Data-driven checkout fields | First name, last name, and postal code match the data row before Continue | [pom-checkout-data.spec.ts](../tests/ui/checkout/pom-checkout-data.spec.ts) |
+| Data-driven checkout fields | First name, last name, and postal code match the data row before Continue | [checkout-customer-details.spec.ts](../tests/ui/checkout/checkout-customer-details.spec.ts) |
 | Negative checkout fields | The empty field is empty and the filled fields match, before Continue | [checkout-negative.spec.ts](../tests/ui/checkout/checkout-negative.spec.ts) |
 
 ## Design decisions
@@ -44,7 +44,7 @@ Checkout field-value assertions that protect the validation and overview checks:
 - The isolation spec does not clear cookies itself. A fresh page is the assertion.
 - The fixture demo logs setup and teardown. The assertions are on the object the dependent fixture received. No shared worker state is used.
 - CI retries a failure up to 2 times. Local retries are 0, so a local failure is visible on the first attempt. Traces are collected on the first retry, not for every passing test.
-- `pom-checkout.spec.ts` resets Sauce Demo app state in its own browser context after the test.
+- `complete-checkout.spec.ts` resets Sauce Demo app state in its own browser context after the test.
 
 ## Implementation examples
 

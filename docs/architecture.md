@@ -11,11 +11,13 @@ The layout below matches the current tree. It does not describe planned project 
 ```text
 api/PostsApi.ts
 fixtures/api-fixtures.ts
+fixtures/ui-fixtures.ts
 pages/LoginPage.ts
 pages/InventoryPage.ts
 pages/CartPage.ts
 pages/CheckoutPage.ts
 test-data/postData.ts
+test-data/sauceDemoData.ts
 types/Post.ts
 types/User.ts
 utils/performance.ts
@@ -42,13 +44,9 @@ Every project points at `./tests`. There is one test directory and three project
 UI page objects wrap Sauce Demo locators and a small set of actions.
 
 - `LoginPage` opens `/` and submits username and password. It exposes the error locator.
-- `InventoryPage` adds products, reads the cart badge, sorts by the `lohi` and `hilo` option values, reads prices, opens the cart, and resets app state from the menu.
-- `CartPage` finds a cart row by product name, reads a row price, removes a product, and starts checkout.
-- `CheckoutPage` fills the customer form, continues, finishes, and parses the item subtotal label.
-
-`InventoryPage` still has both `addBackpackToCart()` and `addProductToCart(productId)`. `CartPage` still has both backpack-specific and generic remove methods. Callers of the specific methods are still in the suite.
-
-Some UI specs do not use page objects. Positive login, locked-out login, empty credentials, and negative checkout call locators from the test. That is the current split, not an unfinished migration hidden in the docs.
+- `InventoryPage` adds products by ID, reads the cart badge, sorts by the `lohi` and `hilo` option values, reads prices, opens the cart, and resets app state from the menu.
+- `CartPage` finds a cart row by product name, reads a row price, removes a product by ID, and starts checkout.
+- `CheckoutPage` fills the customer form, continues, finishes, and parses the item subtotal label. Its first-name action preserves the WebKit click-before-fill workaround and is shared by the full form and required-field scenarios.
 
 ### API client layer
 
@@ -67,17 +65,17 @@ It returns `APIResponse`. Status and body assertions stay in the specs. There is
 
 `tests/fixtures-demos/fixture-order.spec.ts` defines a separate local `test` extension. `order` depends on `customer`. Both values are plain objects created in the fixture. Nothing is written to a database. Console lines mark setup and teardown.
 
-Login and other UI specs import `test` from `@playwright/test`. They do not receive an authenticated page fixture. Each of those tests signs in itself, or does not sign in.
+`fixtures/ui-fixtures.ts` creates page objects on demand using Playwright's test-scoped `page`. Cart, sorting, and checkout specs request `authenticatedInventory`, which signs in as the standard demo user and checks the inventory URL before providing the page object. Login specs request only `loginPage` and submit credentials or empty fields within the test. The local accessibility demo uses Playwright's built-in fixtures directly.
 
 ### Test data
 
-`test-data/postData.ts` exports one `NewPostPayload` used by the POST spec. The PUT payload is declared in `tests/api/api-crud.spec.ts`. Checkout names and Sauce Demo usernames are inline in the UI specs. Public demo credentials are test data. They are the accounts Sauce Demo prints on its login page, httpbin's demo auth URLs, and tokens defined in the local access-control spec.
+`test-data/postData.ts` exports one `NewPostPayload` used by the POST spec. The PUT payload is declared in `tests/api/api-crud.spec.ts`. `test-data/sauceDemoData.ts` contains typed public demo accounts, product IDs and names, and checkout customers. The credential variations unique to individual negative tests stay in their specs.
 
 ### TypeScript types
 
 `types/Post.ts` defines `Post` and `NewPostPayload` (`Post` without `id`). `types/User.ts` defines `id`, `name`, `username`, and `email`.
 
-A `as Post` or `as User` cast checks nothing at runtime. Specs that need a runtime shape check use `expect(responseBody).toMatchObject(...)`. The user schema spec checks `address` and `company` even though those fields are not on the `User` interface. The interface is a partial model of the JSONPlaceholder user resource.
+The `as Post` and `as User` casts describe types to TypeScript. The schema specs use `expect(responseBody).toMatchObject(...)` to check response shapes at runtime. The user schema spec also checks `address` and `company`. The `User` interface models a subset of the JSONPlaceholder user resource.
 
 ### Environment configuration
 
@@ -94,7 +92,7 @@ A `as Post` or `as User` cast checks nothing at runtime. Specs that need a runti
 
 `fullyParallel` is true. Playwright's default is a new browser context per test. Local retries are 0. CI retries are 2 and CI workers are 1. `forbidOnly` is on in CI.
 
-The SQLite spec opens `:memory:` inside the test and closes it in `finally`. With `fullyParallel` enabled, access-control tests can run in separate workers. Each worker running that spec starts its own server on `127.0.0.1` with an OS-assigned port in `beforeAll` and closes it in `afterAll`. The checkout spec in `pom-checkout.spec.ts` resets Sauce Demo app state in `afterEach`.
+The SQLite spec opens `:memory:` inside the test and closes it in `finally`. With `fullyParallel` enabled, access-control tests can run in separate workers. Each worker running that spec starts its own server on `127.0.0.1` with an OS-assigned port in `beforeAll` and closes it in `afterAll`. The checkout spec in `complete-checkout.spec.ts` resets Sauce Demo app state in `afterEach`.
 
 The locator demo's second test expects `about:blank` and no email field, which shows that the previous test's `setContent` document is not reused.
 
@@ -127,7 +125,7 @@ flowchart TB
   pwConfig --> firefox
   pwConfig --> webkit
 
-  uiTests["UI specs"]
+  uiTests["Sauce Demo UI specs"]
   apiTests["API specs"]
   dbTests["SQLite spec"]
   localDemos["Local HTML, fixture, and RBAC demos"]
@@ -145,9 +143,10 @@ flowchart TB
   firefox --> localDemos
   webkit --> localDemos
 
+  uiFixtures["fixtures/ui-fixtures.ts"]
   pages["pages/*"]
   sauce["Sauce Demo"]
-  uiTests --> pages
+  uiTests --> uiFixtures --> pages
   uiTests --> sauce
 
   apiFixtures["fixtures/api-fixtures.ts"]
@@ -165,10 +164,7 @@ flowchart TB
 
 ## Limitations
 
-- Page objects are not used by every UI spec.
 - API and database tests are repeated on three browser projects.
-- There is no shared authenticated UI fixture.
-- Test data for users and checkout is not centralized.
 - Type casts are not runtime validators.
 
 ## Related source files
@@ -176,12 +172,14 @@ flowchart TB
 - [playwright.config.ts](../playwright.config.ts)
 - [.env.example](../.env.example)
 - [fixtures/api-fixtures.ts](../fixtures/api-fixtures.ts)
+- [fixtures/ui-fixtures.ts](../fixtures/ui-fixtures.ts)
 - [api/PostsApi.ts](../api/PostsApi.ts)
 - [pages/LoginPage.ts](../pages/LoginPage.ts)
 - [pages/InventoryPage.ts](../pages/InventoryPage.ts)
 - [pages/CartPage.ts](../pages/CartPage.ts)
 - [pages/CheckoutPage.ts](../pages/CheckoutPage.ts)
 - [test-data/postData.ts](../test-data/postData.ts)
+- [test-data/sauceDemoData.ts](../test-data/sauceDemoData.ts)
 - [types/Post.ts](../types/Post.ts)
 - [types/User.ts](../types/User.ts)
 - [utils/performance.ts](../utils/performance.ts)

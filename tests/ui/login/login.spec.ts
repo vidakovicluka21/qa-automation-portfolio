@@ -1,9 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../fixtures/ui-fixtures';
+import { demoUsers } from '../../../test-data/sauceDemoData';
 
-test('User can log in with valid credentials', async ({ page }) => {
-  await page.goto('/');
-  await page.getByPlaceholder('Username').fill('standard_user');
-  await page.getByPlaceholder('Password').fill('secret_sauce');
-  await page.getByRole('button', { name: 'Login' }).click();
+test('User can log in with valid credentials', async ({ page, loginPage }) => {
+  const { username, password } = demoUsers.standard;
+  await loginPage.goto();
+  await loginPage.login(username, password);
   await expect(page).toHaveURL(/inventory.html/);
 });

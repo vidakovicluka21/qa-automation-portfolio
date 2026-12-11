@@ -15,7 +15,7 @@ Record the testing objectives, scope, and risk choices behind this portfolio so 
 
 | System | How it is used | Persistence |
 |---|---|---|
-| [Sauce Demo](https://www.saucedemo.com/) | Login, inventory, cart, checkout | Demo shop. Tests reset app state only in `pom-checkout.spec.ts`. |
+| [Sauce Demo](https://www.saucedemo.com/) | Login, inventory, cart, checkout | Demo shop. Tests reset app state only in `complete-checkout.spec.ts`. |
 | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | Posts and one user read. POST, PUT, and DELETE are called. | Writes are simulated. The suite does not read back a created post. |
 | [httpbin](https://httpbin.org/) | Basic auth, bearer token, header echo, and a forced 403. | The tests assert individual endpoint responses. |
 | In-memory SQLite | One SQL example. | Discarded when the connection closes. |
@@ -77,11 +77,11 @@ Sauce Demo prices are not fixed in the subtotal spec. The test reads the two car
 | Local user token | `Bearer user-token` | HTTP 403 |
 | Missing or unknown local token | No header, or `Bearer invalid-token` | HTTP 401 |
 
-Ids 1 and 2 are requested in both data-driven loops. That overlap is current coverage, not two different contracts.
+The boundary table covers IDs 0, 1, 2, 99, 100, and 101. A separate set checks IDs 3 and 10 as additional valid samples.
 
 ## Regression testing
 
-The default regression is `npm test`: every spec under `tests/` except tests tagged `@performance`, on all three projects. `npx playwright test --list` on 11 December 2026 reported 168 tests in 27 files. That is 56 scenarios times three projects. Two more spec files hold the performance smokes.
+The default regression is `npm test` on all three projects. `npx playwright test --list --reporter=list` discovers 156 executions in 26 files, with 52 scenarios per project. Two additional files contain three optional `@performance` scenarios.
 
 CI runs that same default command. Retries in CI are 2. Local retries are 0.
 

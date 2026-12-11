@@ -1,9 +1,9 @@
 import { test, expect } from '../../fixtures/api-fixtures';
 import type { Post } from '../../types/Post';
 
-const postIds = [1, 2, 3, 10];
+const additionalPostIds = [3, 10];
 
-for (const postId of postIds) {
+for (const postId of additionalPostIds) {
   test(`GET - should return post ${postId}`, async ({ postsApi }) => {
     const response = await postsApi.getPost(postId);
 
@@ -37,7 +37,7 @@ for (const testCase of testCases) {
       expect(post.id).toBe(testCase.id);
       expect(post.title).toBeTruthy();
       expect(post.body).toBeTruthy();
-    } else if (testCase.expectedStatus === 404) {
+    } else {
       expect(responseBody).toEqual({});
     }
   });

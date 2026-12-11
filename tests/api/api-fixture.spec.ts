@@ -8,5 +8,7 @@ test('GET post using custom API fixture', async ({ postsApi }) => {
 
   const responseBody = (await response.json()) as Post;
   expect(responseBody.id).toBe(1);
+  expect(responseBody.userId).toBe(1);
   expect(responseBody.title).toBeTruthy();
+  expect(responseBody.body).toBeDefined();
 });

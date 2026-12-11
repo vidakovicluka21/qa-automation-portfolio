@@ -1,11 +1,9 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../../pages/LoginPage';
+import { test, expect } from '../../../fixtures/ui-fixtures';
+import { demoUsers } from '../../../test-data/sauceDemoData';
 
-test('Login with invalid password', async ({ page }) => {
-  const loginPage = new LoginPage(page);
-
+test('Login with invalid password', async ({ page, loginPage }) => {
   await loginPage.goto();
-  await loginPage.login('standard_user', 'wrong_password');
+  await loginPage.login(demoUsers.standard.username, 'wrong_password');
 
   await expect(loginPage.errorMessage).toBeVisible();
   await expect(loginPage.errorMessage).toHaveText(

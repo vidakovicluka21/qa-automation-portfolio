@@ -1,28 +1,32 @@
 import { type Locator, type Page } from '@playwright/test';
 
 export class CheckoutPage {
-  readonly page: Page;
   readonly firstName: Locator;
   readonly lastName: Locator;
   readonly postalCode: Locator;
   readonly continueButton: Locator;
   readonly finishButton: Locator;
   readonly itemTotal: Locator;
+  readonly errorMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
     this.firstName = page.locator('[data-test="firstName"]');
     this.lastName = page.locator('[data-test="lastName"]');
     this.postalCode = page.locator('[data-test="postalCode"]');
     this.continueButton = page.locator('[data-test="continue"]');
     this.finishButton = page.locator('[data-test="finish"]');
     this.itemTotal = page.locator('[data-test="subtotal-label"]');
+    this.errorMessage = page.locator('[data-test="error"]');
+  }
+
+  async fillFirstName(firstName: string) {
+    // Click before filling to preserve the WebKit checkout workaround.
+    await this.firstName.click();
+    await this.firstName.fill(firstName);
   }
 
   async fillForm(firstName: string, lastName: string, postalCode: string) {
-    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
-    await this.firstName.click();
-    await this.firstName.fill(firstName);
+    await this.fillFirstName(firstName);
     await this.lastName.fill(lastName);
     await this.postalCode.fill(postalCode);
   }

@@ -21,10 +21,6 @@ export class InventoryPage {
     this.productPrices = page.locator('[data-test="inventory-item-price"]');
   }
 
-  async addBackpackToCart() {
-    await this.page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-  }
-
   async addProductToCart(productId: string) {
     await this.page.locator(`[data-test="add-to-cart-${productId}"]`).click();
   }

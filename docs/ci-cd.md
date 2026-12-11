@@ -18,7 +18,7 @@ In CI that config turns on `forbidOnly`, sets 2 retries, sets 1 worker, and keep
 
 ## Test coverage
 
-The command is the default regression: 56 scenarios on Chromium, Firefox, and WebKit (168 executions at the 11 December 2026 listing). Performance smokes are not in this job.
+The command selects the default regression. The current suite lists 52 scenarios on Chromium, Firefox, and WebKit for 156 executions. Performance smokes are excluded. The dated snapshot below records the earlier suite on `ecb0683`.
 
 | Step | What it does |
 |---|---|
