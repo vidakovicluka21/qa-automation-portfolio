@@ -7,6 +7,7 @@ export class CheckoutPage {
   readonly postalCode: Locator;
   readonly continueButton: Locator;
   readonly finishButton: Locator;
+  readonly itemTotal: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -15,9 +16,12 @@ export class CheckoutPage {
     this.postalCode = page.locator('[data-test="postalCode"]');
     this.continueButton = page.locator('[data-test="continue"]');
     this.finishButton = page.locator('[data-test="finish"]');
+    this.itemTotal = page.locator('[data-test="subtotal-label"]');
   }
 
   async fillForm(firstName: string, lastName: string, postalCode: string) {
+    // Focus first so WebKit reliably accepts the subsequent fill on Sauce Demo.
+    await this.firstName.click();
     await this.firstName.fill(firstName);
     await this.lastName.fill(lastName);
     await this.postalCode.fill(postalCode);
@@ -29,5 +33,11 @@ export class CheckoutPage {
 
   async finishCheckout() {
     await this.finishButton.click();
+  }
+
+  async getSubtotal(): Promise<number> {
+    // Parse labels such as "Item total: $39.98" down to 39.98.
+    const text = await this.itemTotal.innerText();
+    return Number(text.replace(/[^0-9.]/g, ''));
   }
 }

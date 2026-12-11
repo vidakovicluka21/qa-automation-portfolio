@@ -32,6 +32,9 @@ for (const user of users) {
     await expect(page).toHaveURL(/checkout-step-one.html/);
 
     await checkoutPage.fillForm(user.firstName, user.lastName, user.postalCode);
+    await expect(checkoutPage.firstName).toHaveValue(user.firstName);
+    await expect(checkoutPage.lastName).toHaveValue(user.lastName);
+    await expect(checkoutPage.postalCode).toHaveValue(user.postalCode);
     await checkoutPage.continueCheckout();
     await expect(page).toHaveURL(/checkout-step-two.html/);
     await expect(page.getByText('Sauce Labs Backpack', { exact: true })).toBeVisible();

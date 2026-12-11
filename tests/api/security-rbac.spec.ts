@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+// Educational local server used only by these RBAC demos.
 const server = createServer((req, res) => {
   if (req.method !== 'GET' || req.url !== '/admin/users') {
     res.writeHead(404);

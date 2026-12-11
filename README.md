@@ -6,6 +6,7 @@ Playwright + TypeScript portfolio covering UI, API, database, accessibility, and
 
 ## Start here
 
+- [Capstone QA project](docs/capstone-requirements.md) — risk-based requirements, traceability, multi-item cart, price sorting, and checkout subtotal validation
 - [Checkout test](tests/ui/checkout/pom-checkout.spec.ts) — POM checkout with order confirmation and cart badge cleared after success
 - [API boundaries](tests/api/api-data-driven.spec.ts) — data-driven GET coverage using equivalence partitions and boundary IDs
 - [Network mocking](tests/api/api-mocking.spec.ts) — route interception with a mocked 500 and an aborted request
@@ -43,6 +44,7 @@ Educational demos (local HTML forms, fixture lifecycle examples, in-memory SQLit
 ## Project structure
 
 ```text
+docs/                Capstone requirements and traceability
 api/                 API client (PostsApi)
 fixtures/            Custom Playwright fixtures
 pages/               Page Object Model
@@ -51,7 +53,7 @@ types/               TypeScript interfaces
 utils/               Shared helpers (performance metrics)
 tests/
   ui/
-    login|cart|checkout
+    login|cart|checkout|inventory
     accessibility/   Keyboard navigation and accessible names
   api/               CRUD, auth, mocking, schema, RBAC, performance
   database/          In-memory SQLite validation
